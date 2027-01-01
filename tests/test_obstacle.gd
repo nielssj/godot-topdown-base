@@ -65,3 +65,10 @@ func test_explosion_sound_plays_to_the_end_before_queue_free():
 	assert_false(obstacle.is_queued_for_deletion(), "Obstacle should wait for its sound")
 	obstacle.explode_sound.finished.emit()
 	assert_true(obstacle.is_queued_for_deletion())
+
+
+func test_health_from_the_server_counts_as_damage():
+	obstacle.synced_health = 4
+	assert_false(obstacle.animation_player.is_playing(), "The same health is no damage")
+	obstacle.synced_health = 0
+	assert_eq(obstacle.animation_player.current_animation, obstacle.DEATH_ANIMATION)

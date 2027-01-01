@@ -1,0 +1,92 @@
+class_name PlayerSpawner
+extends MultiplayerSpawner
+
+## Adds the players to the level: one in single player, and one for each client on a server, which
+## Godot then repeats on the clients.
+##
+## Has to come after LevelLoader in the scene tree, which loads the level when it is ready.
+
+## The player that is controlled here died or came back to life
+signal local_player_died
+signal local_player_revived
+
+# The first player starts at the marker of the level, the next ones in a circle around it
+const SPAWNS_IN_CIRCLE := 8
+const SPAWN_CIRCLE_RADIUS := 0.9
+
+@export var level_loader: LevelLoader
+@export var camera: FollowCamera
+@export var player_scene: PackedScene
+# On a server, dead players come back after this time
+@export var respawn_seconds: float = 3.0
+
+var _local_player: Player
+
+
+func _ready() -> void:
+	spawn_function = _create_player
+	if level_loader.current_level == null:
+		if Lobby.is_hosting():
+			printerr("The server has no such level")
+			get_tree().quit(1)
+		return
+	if Lobby.is_hosting():
+		Lobby.player_joined.connect(_add_player)
+		Lobby.player_left.connect(_remove_player)
+		Lobby.start_round()
+	elif Lobby.is_online():
+		Lobby.report_loaded()
+	else:
+		_add_player(multiplayer.get_unique_id())
+
+
+static func spawn_offset(index: int) -> Vector3:
+	var place := index % (SPAWNS_IN_CIRCLE + 1)
+	if place == 0:
+		return Vector3.ZERO
+	return Vector3.FORWARD.rotated(Vector3.UP, TAU * place / SPAWNS_IN_CIRCLE) * SPAWN_CIRCLE_RADIUS
+
+
+func _add_player(peer_id: int) -> void:
+	var index := get_node(spawn_path).get_child_count()
+	spawn({"peer_id": peer_id, "position": level_loader.get_spawn_position() + spawn_offset(index)})
+
+
+func _remove_player(peer_id: int) -> void:
+	# A client can leave before it has a player
+	var player := get_node(spawn_path).get_node_or_null(str(peer_id))
+	if player:
+		player.queue_free()
+
+
+# Runs on the server and on every client. Godot adds the player to the scene
+func _create_player(data: Dictionary) -> Node:
+	var player: Player = player_scene.instantiate()
+	# The names have to be the same everywhere, or remote calls do not find the player
+	player.name = str(data.peer_id)
+	player.position = data.position
+	player.get_node("PlayerInput").set_multiplayer_authority(data.peer_id)
+	if data.peer_id == multiplayer.get_unique_id():
+		_local_player = player
+		player.died.connect(local_player_died.emit)
+		player.revived.connect(local_player_revived.emit)
+		player.ready.connect(camera.follow.bind(player))
+	if Lobby.is_hosting():
+		player.died.connect(_revive_later.bind(player))
+	return player
+
+
+func _revive_later(player: Player) -> void:
+	# A timer on the player goes away with it, e.g. when its client leaves
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.timeout.connect(player.revive)
+	timer.timeout.connect(timer.queue_free)
+	player.add_child(timer)
+	timer.start(respawn_seconds)
+
+
+# On a server the game goes on behind the menu, so the keys must not reach the player
+func _on_paused_changed(paused: bool) -> void:
+	if is_instance_valid(_local_player):
+		_local_player.input.enabled = not paused

@@ -1,14 +1,7 @@
 extends GutTest
 
-const PlayerScene = preload("res://entities/characters/Player.tscn")
-
-var player: Player
-
-
 func before_each() -> void:
 	ChosenLevel.index = -1
-	player = PlayerScene.instantiate()
-	add_child_autofree(player)
 
 
 func after_each() -> void:
@@ -36,7 +29,6 @@ func _add_loader(start_level_index: int) -> LevelLoader:
 	var loader := LevelLoader.new()
 	loader.levels = [_make_config("First"), _make_config("Second")]
 	loader.start_level_index = start_level_index
-	loader.player = player
 	add_child_autofree(loader)
 	return loader
 
@@ -64,10 +56,8 @@ func test_loads_nothing_without_a_valid_level() -> void:
 	assert_null(_add_loader(-1).current_level)
 
 
-func test_player_starts_and_respawns_at_the_marker() -> void:
-	_add_loader(0)
-	assert_eq(player.global_position, Vector3(1, 2, 3))
-	assert_eq(player.spawn_position, Vector3(1, 2, 3))
+func test_players_start_at_the_marker() -> void:
+	assert_eq(_add_loader(0).get_spawn_position(), Vector3(1, 2, 3))
 
 
 func test_work_in_progress_levels_are_only_playable_in_debug_builds() -> void:

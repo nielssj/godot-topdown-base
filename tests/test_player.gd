@@ -67,3 +67,35 @@ func test_damage_plays_the_hurt_sound():
 func test_death_freezes_the_player():
 	player.damage(player.health)
 	assert_false(player.enable_control)
+
+func test_reviving_returns_to_the_spawn_position_with_full_health():
+	var full_health := player.health
+	player.damage(full_health)
+	player.global_position = Vector3(5, 0, 5)
+	player.revive()
+	assert_false(player.is_dead)
+	assert_eq(player.health, full_health)
+	assert_eq(player.global_position, player.spawn_position)
+	assert_true(player.enable_control)
+
+func test_health_from_the_server_counts_as_damage():
+	watch_signals(player)
+	player.synced_health = player.health - 2
+	assert_signal_emitted_with_parameters(player.damage_taken, [2, null])
+	player.synced_health = 0
+	assert_signal_emit_count(player.died, 1)
+
+func test_health_from_the_server_revives_a_dead_player():
+	player.synced_health = 0
+	player.synced_health = player.max_health
+	assert_false(player.is_dead)
+	assert_eq(player.health, player.max_health)
+
+func test_fire_input_shoots_until_the_player_is_dead():
+	await get_tree().process_frame # The weapon makes its projectiles deferred
+	player.input.fire_pressed.emit()
+	assert_eq(player.weapon.get_active_count(), 1)
+	assert_eq(player.animation_player.current_animation, Player.CASTING_ANIMATION)
+	player.damage(player.health)
+	player.input.fire_pressed.emit()
+	assert_eq(player.weapon.get_active_count(), 1)

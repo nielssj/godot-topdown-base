@@ -27,6 +27,11 @@ func _find_target() -> void:
 		target = get_node(target_path)
 		snap_to_target()
 
+# Follow another node from now on
+func follow(node: Node3D) -> void:
+	target = node
+	snap_to_target()
+
 # Jump to the target, e.g. at the start of a level
 func snap_to_target() -> void:
 	global_transform = target.global_transform * Transform3D(Basis(), offset)
@@ -55,7 +60,8 @@ func _has_line_of_sight() -> bool:
 	return true
 
 func _physics_process(delta: float) -> void:
-	if not target:
+	# The target can be gone, e.g. a player who was taken out of the level
+	if not is_instance_valid(target):
 		return
 
 	var target_pos: Transform3D

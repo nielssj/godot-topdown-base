@@ -1,6 +1,9 @@
 class_name Weapon
 extends Node3D
 
+## Fired a shot, on the server and on the clients
+signal fired
+
 @export var projectile_scene: PackedScene
 @export var pool_size: int = 10
 @export var fire_mode: FireMode
@@ -44,6 +47,27 @@ func fire_pressed() -> bool:
 
 func fire_released() -> bool:
 	return fire_mode.fire_released(self)
+
+# Fire a projectile straight ahead, here and on the clients. False if all projectiles are in use
+func shoot(speed: float, lifetime: float, damage: float) -> bool:
+	var pos := global_position
+	var dir := -global_transform.basis.z
+	if not _launch(pos, dir, speed, lifetime, damage):
+		return false
+	# Not rpc(), which also reaches clients that are still loading the level
+	for peer_id in Lobby.loaded_peers:
+		_launch.rpc_id(peer_id, pos, dir, speed, lifetime, damage)
+	return true
+
+@rpc("authority", "call_remote", "reliable")
+func _launch(pos: Vector3, dir: Vector3, speed: float, lifetime: float, damage: float) -> bool:
+	for p in _pool:
+		if not p.is_active():
+			p.activate(pos, dir, speed, lifetime, damage, source)
+			fire_sound.play()
+			fired.emit()
+			return true
+	return false
 
 func get_pool_size() -> int:
 	return _pool.size()

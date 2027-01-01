@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://biqqslic5soky" path="res://entities/environment/Obstacle.gd" id="1_au88t"]
 [ext_resource type="AnimationLibrary" uid="uid://de4cv70hmf40" path="res://entities/environment/obstacle/ObstacleAnimations.res" id="2_u44cc"]
 [ext_resource type="AudioStream" uid="uid://dpa0pqcnykrv0" path="res://audio/kenney/explosionCrunch_000.ogg" id="snd_explosionCrunch_000"]
+[ext_resource type="Script" uid="uid://b4slaqqsslap" path="res://core/LevelSynchronizer.gd" id="sync"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vn7o3"]
 albedo_color = Color(0.27058825, 0.36078432, 0.20392157, 1)
@@ -26,6 +27,11 @@ albedo_color = Color(0.27058825, 0.36078432, 0.20392157, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_f64dj"]
 material = SubResource("StandardMaterial3D_u44cc")
 size = Vector3(0.2, 0.2, 0.2)
+
+[sub_resource type="SceneReplicationConfig" id="Replication"]
+properties/0/path = NodePath(".:synced_health")
+properties/0/spawn = false
+properties/0/replication_mode = 2
 
 [node name="Obstacle" type="StaticBody3D" unique_id=1383123926]
 script = ExtResource("1_au88t")
@@ -58,5 +64,9 @@ draw_pass_1 = SubResource("BoxMesh_f64dj")
 [node name="ExplodeSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("snd_explosionCrunch_000")
 bus = &"SFX"
+
+[node name="LevelSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("Replication")
+script = ExtResource("sync")
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]

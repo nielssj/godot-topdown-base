@@ -240,3 +240,13 @@ func test_dead_npc_stays_dead_when_its_target_dies():
 	victim.is_dead = true
 	npc._physics_process(0.0)
 	assert_eq(npc.state, NPC.State.DEAD)
+
+
+func test_goes_idle_when_its_target_leaves_the_game():
+	var leaver := Character.new()
+	add_child(leaver)
+	npc.target = leaver
+	npc.state = NPC.State.CHASING
+	leaver.free()
+	npc._physics_process(0.0)
+	assert_eq(npc.state, NPC.State.IDLE)

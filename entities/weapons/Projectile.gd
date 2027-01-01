@@ -43,10 +43,12 @@ func _physics_process(delta: float) -> void:
 		deactivate()
 
 func _on_body_entered(_body: Node) -> void:
-	if _body is Obstacle:
-		(_body as Obstacle).damage(1, _source)
-	if _body is Character:
-		(_body as Character).damage(1, _source)
+	# On clients the projectile is only for show
+	if multiplayer.is_server():
+		if _body is Obstacle:
+			(_body as Obstacle).damage(1, _source)
+		if _body is Character:
+			(_body as Character).damage(1, _source)
 	if _active:
 		hit_sound.play()
 		deactivate()

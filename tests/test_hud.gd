@@ -46,3 +46,18 @@ func test_resuming_without_a_message_keeps_the_hud_hidden() -> void:
 	game_manager.paused_changed.emit(true)
 	game_manager.paused_changed.emit(false)
 	assert_false(hud.visible)
+
+
+func test_reviving_hides_the_lose_message() -> void:
+	game_manager.game_lost.emit()
+	game_manager.player_revived.emit()
+	assert_false(hud.visible)
+	assert_false(hud.lose_message.visible)
+
+
+func test_reviving_keeps_the_win_message() -> void:
+	game_manager.game_lost.emit()
+	game_manager.game_won.emit()
+	assert_false(hud.lose_message.visible)
+	game_manager.player_revived.emit()
+	assert_true(hud.visible)

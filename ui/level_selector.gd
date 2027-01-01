@@ -1,14 +1,19 @@
 class_name LevelSelector
 extends CanvasLayer
 
-## Lists the playable levels. It only reports what the player picks; GameManager loads the level.
+## Lists the playable levels, and has a field to join a server. It only reports what the player picks;
+## GameManager loads the level or joins.
 
 signal level_selected(index: int)
+signal join_requested(address: String)
 signal cancelled
 
 @export var level_loader: LevelLoader
 
 @onready var level_list: ItemList = $UIContainer/LevelList
+@onready var address_edit: LineEdit = $UIContainer/JoinRow/AddressEdit
+@onready var join_button: Button = $UIContainer/JoinRow/JoinButton
+@onready var status_label: Label = $UIContainer/StatusLabel
 @onready var hint_label: Label = $UIContainer/HintLabel
 @onready var sounds: MenuSounds = $MenuSounds
 
@@ -23,6 +28,10 @@ func _ready() -> void:
 	level_list.item_clicked.connect(_on_item_clicked)
 	# Enter, Space or A
 	level_list.item_activated.connect(_pick)
+	join_button.pressed.connect(_join)
+	address_edit.text_submitted.connect(_join.unbind(1))
+	status_label.text = Lobby.status
+	Lobby.status_changed.connect(status_label.set_text)
 
 
 func _input(event: InputEvent) -> void:
@@ -86,6 +95,11 @@ func _on_item_selected(_index: int) -> void:
 func _on_item_clicked(index: int, _at_position: Vector2, mouse_button_index: int) -> void:
 	if mouse_button_index == MOUSE_BUTTON_LEFT:
 		_pick(index)
+
+
+func _join() -> void:
+	sounds.play_select()
+	join_requested.emit(address_edit.text)
 
 
 func _pick(index: int) -> void:

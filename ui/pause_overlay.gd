@@ -32,7 +32,9 @@ func _ready() -> void:
 	use_joypad = not Input.get_connected_joypads().is_empty()
 	_setup_button(resume_button, "RESUME", resumed)
 	_setup_button(restart_button, restart_text(use_joypad), restart_requested)
-	_setup_button(levels_button, "LEVELS", level_select_requested)
+	_setup_button(levels_button, "LEAVE SERVER" if Lobby.is_online() else "LEVELS", level_select_requested)
+	# The level belongs to everyone on the server
+	restart_button.visible = not Lobby.is_online()
 	_setup_button(exit_button, "EXIT GAME", exited)
 
 
