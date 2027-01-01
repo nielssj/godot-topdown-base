@@ -19,10 +19,9 @@ Run the full suite from the project root — use the bash executable since Power
 bash ./tests/run_tests.sh
 ```
 
-### Testing practices:
+In a fresh checkout or worktree, first run `godot --headless --import`, or no test runs.
 
- - When a test wants to verify "what happens when signal X fires," prefer `node.signal_name.emit()` over directly invoking the connected handler (`node._on_signal_name()`). The emit-based form also covers the scene's `[connection ...]` wiring; the direct call only tests the method body.
- - When asserting signals, pass the signal directly as a single argument: `assert_signal_emitted(node.signal_name)` — not the two-argument string form `assert_signal_emitted(node, "signal_name")`. If the script under test does not declare signals top-level, it should, add the declaration.
+**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md).
 
 ## Project Architecture
 
