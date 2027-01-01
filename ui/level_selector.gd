@@ -48,7 +48,7 @@ func set_open(open: bool) -> void:
 	if not open:
 		return
 	_stepper = StickStepper.new()
-	hint_label.text = hint_text(level_loader.current_level != null)
+	hint_label.text = hint_text(level_loader.current_level != null, GameManager.can_quit())
 	level_list.clear()
 	for config in level_loader.get_playable_levels():
 		level_list.add_item(config.title)
@@ -57,8 +57,11 @@ func set_open(open: bool) -> void:
 		_select(maxi(ChosenLevel.index, 0))
 
 
-## Names the keys that close the selector. Without a level in play there is nothing to go back to
-static func hint_text(can_go_back: bool) -> String:
+## Names the keys that close the selector. Without a level in play there is nothing to go back to,
+## so they exit the game. Empty if that is not possible either
+static func hint_text(can_go_back: bool, can_quit: bool) -> String:
+	if not can_go_back and not can_quit:
+		return ""
 	return "%s [%s / %s]" % ["BACK" if can_go_back else "EXIT GAME",
 			InputNames.get_action_key_text("ui_cancel"), InputNames.get_action_button_text("ui_cancel")]
 

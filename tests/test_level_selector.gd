@@ -79,5 +79,10 @@ func test_steps_stop_at_the_ends_of_the_list() -> void:
 
 
 func test_hint_names_what_closing_does() -> void:
-	assert_eq(LevelSelector.hint_text(true), "BACK [Escape / B]")
-	assert_eq(LevelSelector.hint_text(false), "EXIT GAME [Escape / B]")
+	assert_eq(LevelSelector.hint_text(true, true), "BACK [Escape / B]")
+	assert_eq(LevelSelector.hint_text(false, true), "EXIT GAME [Escape / B]")
+
+
+func test_hint_offers_no_exit_when_the_game_cannot_quit() -> void:
+	assert_eq(LevelSelector.hint_text(true, false), "BACK [Escape / B]")
+	assert_eq(LevelSelector.hint_text(false, false), "")
