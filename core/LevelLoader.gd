@@ -10,7 +10,7 @@ const PLAYER_SPAWN = "PlayerSpawn"
 
 # All levels in play order
 @export var levels: Array[LevelConfig] = []
-# The level the game starts in. -1 starts without one
+# The level the game starts in. -1 starts with the level selector
 @export var start_level_index: int = -1
 @export var player: Player
 
@@ -24,6 +24,8 @@ func _ready() -> void:
 	var playable := get_playable_levels()
 	if ChosenLevel.index >= 0 and ChosenLevel.index < playable.size():
 		_load_level(playable[ChosenLevel.index])
+	elif player:
+		player.visible = false
 
 
 func get_playable_levels() -> Array[LevelConfig]:

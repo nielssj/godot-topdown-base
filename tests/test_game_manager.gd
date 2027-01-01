@@ -90,6 +90,32 @@ func test_can_restart_by_key_while_paused() -> void:
 	assert_true(gm.can_restart())
 
 
+func test_cannot_restart_by_key_in_the_level_selector() -> void:
+	gm.set_paused(true)
+	gm.set_selecting_level(true)
+	assert_false(gm.can_restart())
+
+
+func test_opens_the_level_selector_paused_when_no_level_is_loaded() -> void:
+	var manager := GameManager.new()
+	manager.level_loader = autofree(LevelLoader.new())
+	watch_signals(manager)
+	add_child_autofree(manager)
+	assert_true(get_tree().paused)
+	assert_signal_emitted_with_parameters(manager.level_select_changed, [true])
+
+
+func test_cancelling_returns_to_the_pause_menu() -> void:
+	gm.level_loader = autofree(LevelLoader.new())
+	gm.level_loader.current_level = autofree(Node3D.new())
+	gm.set_paused(true)
+	gm.set_selecting_level(true)
+	watch_signals(gm)
+	gm._on_level_select_cancelled()
+	assert_signal_emitted_with_parameters(gm.level_select_changed, [false])
+	assert_true(get_tree().paused)
+
+
 func test_can_restart_by_key_after_a_loss() -> void:
 	gm._on_player_died()
 	assert_true(gm.can_restart())

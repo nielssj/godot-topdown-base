@@ -1,16 +1,18 @@
 class_name PauseOverlay
 extends CanvasLayer
 
-## The pause menu. It only reports what the player picks; GameManager pauses, restarts and exits.
+## The pause menu. It only reports what the player picks; GameManager acts on it.
 
 signal resumed
 signal restart_requested
+signal level_select_requested
 signal exited
 
 const FOCUS_ARROW = "→ "
 
 @onready var resume_button: Button = $UIContainer/VBoxContainer/ResumeButton
 @onready var restart_button: Button = $UIContainer/VBoxContainer/RestartButton
+@onready var levels_button: Button = $UIContainer/VBoxContainer/LevelsButton
 @onready var exit_button: Button = $UIContainer/VBoxContainer/ExitButton
 @onready var sounds: MenuSounds = $MenuSounds
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 	use_joypad = not Input.get_connected_joypads().is_empty()
 	_setup_button(resume_button, "RESUME", resumed)
 	_setup_button(restart_button, restart_text(use_joypad), restart_requested)
+	_setup_button(levels_button, "LEVELS", level_select_requested)
 	_setup_button(exit_button, "EXIT GAME", exited)
 
 
@@ -94,3 +97,8 @@ func set_open(open: bool) -> void:
 		_opening = true
 		resume_button.grab_focus()
 		_opening = false
+
+
+# The level selector takes the place of the menu
+func _on_level_select_changed(open: bool) -> void:
+	set_open(not open)

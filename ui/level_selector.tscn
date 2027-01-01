@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://nrff18b6jjms"]
+
+[ext_resource type="Script" uid="uid://dk5w0c8jt5c5u" path="res://ui/level_selector.gd" id="1_selector"]
+[ext_resource type="PackedScene" uid="uid://ciws5d5fhe5hr" path="res://ui/menu_sounds.tscn" id="2_sounds"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_list"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
+bg_color = Color(0, 0, 0, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 16.0
+expand_margin_right = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hovered"]
+bg_color = Color(0, 0, 0, 0.15)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 16.0
+expand_margin_right = 16.0
+
+[node name="LevelSelector" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_selector")
+
+[node name="UIContainer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DimColorRect" type="ColorRect" parent="UIContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0.6)
+
+[node name="TitleLabel" type="Label" parent="UIContainer"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 106.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 46
+text = "LEVELS"
+horizontal_alignment = 1
+
+[node name="LevelList" type="ItemList" parent="UIContainer"]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = 130.0
+offset_right = 260.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.76, 0.76, 0.76, 1)
+theme_override_colors/font_hovered_color = Color(1, 1, 1, 1)
+theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hovered_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 32
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_list")
+theme_override_styles/hovered = SubResource("StyleBoxFlat_hovered")
+theme_override_styles/hovered_selected = SubResource("StyleBoxFlat_selected")
+theme_override_styles/hovered_selected_focus = SubResource("StyleBoxFlat_selected")
+theme_override_styles/selected = SubResource("StyleBoxFlat_selected")
+theme_override_styles/selected_focus = SubResource("StyleBoxFlat_selected")
+theme_override_styles/cursor = SubResource("StyleBoxEmpty_list")
+theme_override_styles/cursor_unfocused = SubResource("StyleBoxEmpty_list")
+allow_search = false
+
+[node name="HintLabel" type="Label" parent="UIContainer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -66.0
+offset_bottom = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 20
+text = "BACK"
+horizontal_alignment = 1
+
+[node name="MenuSounds" parent="." instance=ExtResource("2_sounds")]

@@ -34,9 +34,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -160.0
-offset_top = -100.0
+offset_top = -138.0
 offset_right = 160.0
-offset_bottom = 100.0
+offset_bottom = 138.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -51,17 +51,25 @@ text = "RESUME"
 [node name="RestartButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../ResumeButton")
-focus_neighbor_bottom = NodePath("../ExitButton")
-focus_next = NodePath("../ExitButton")
+focus_neighbor_bottom = NodePath("../LevelsButton")
+focus_next = NodePath("../LevelsButton")
 focus_previous = NodePath("../ResumeButton")
 text = "RESTART"
 
-[node name="ExitButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
+[node name="LevelsButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../RestartButton")
+focus_neighbor_bottom = NodePath("../ExitButton")
+focus_next = NodePath("../ExitButton")
+focus_previous = NodePath("../RestartButton")
+text = "LEVELS"
+
+[node name="ExitButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../LevelsButton")
 focus_neighbor_bottom = NodePath("../ResumeButton")
 focus_next = NodePath("../ResumeButton")
-focus_previous = NodePath("../RestartButton")
+focus_previous = NodePath("../LevelsButton")
 text = "EXIT GAME"
 
 [node name="MenuSounds" parent="." instance=ExtResource("3_sounds")]

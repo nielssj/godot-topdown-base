@@ -33,6 +33,11 @@ func test_restart_button_emits_restart_requested() -> void:
 	assert_signal_emitted(overlay.restart_requested)
 
 
+func test_levels_button_emits_level_select_requested() -> void:
+	overlay.levels_button.pressed.emit()
+	assert_signal_emitted(overlay.level_select_requested)
+
+
 func test_exit_button_emits_exited() -> void:
 	overlay.exit_button.pressed.emit()
 	assert_signal_emitted(overlay.exited)

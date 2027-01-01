@@ -32,7 +32,9 @@ This is a 3D top-down game. The main scene (`main.tscn`) composes the game by lo
 main.tscn (entry point)
 ├── Common/          — common objects light, camera etc
 ├── Level/           — LevelLoader, adds the chosen level from levels/*.tscn
-└── Player           — instance of entities/characters/Player.tscn
+├── Player           — instance of entities/characters/Player.tscn
+├── MainHUD, LevelSelector, PauseOverlay — menus and messages from ui/
+└── GameManager      — winning, losing, pausing and choosing a level
 ```
 
 **Key directories:**

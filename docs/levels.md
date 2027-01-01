@@ -18,4 +18,6 @@ For enemies that find their way around obstacles, the level needs navigation. A 
 
 Restarting reloads the main scene, and `ChosenLevel.index` remembers the level. Nothing else of the previous attempt is left, such as projectiles, sounds or a pause.
 
-`Start Level Index` on the `Level` node is the level the game starts in, counted from 0.
+## Level selector
+
+The game starts with the level selector (`ui/level_selector.tscn`), which is also in the pause menu. To start in a level right away while working on it, set `Start Level Index` on the `Level` node to its place in the list, counted from 0. Set it back to -1 before committing.
