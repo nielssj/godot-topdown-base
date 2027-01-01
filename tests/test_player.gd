@@ -1,6 +1,6 @@
 extends GutTest
 
-var PlayerScene = preload("res://entities/characters/player.tscn")
+var PlayerScene = preload("res://entities/characters/Player.tscn")
 
 var player: Player
 
