@@ -12,6 +12,17 @@ fi
 # Create export directory if it doesn't exist
 mkdir -p dist/win
 
+# Restore project.godot when the script ends, however it ends. The backup is outside the project,
+# so Godot does not pack it
+PROJECT_FILE="$PWD/project.godot"
+EXPORT_LOG=$(mktemp) && PROJECT_BACKUP=$(mktemp) && cp "$PROJECT_FILE" "$PROJECT_BACKUP" || exit 1
+cleanup() {
+    trap '' INT TERM HUP # A second signal must not cut the restore short
+    cp "$PROJECT_BACKUP" "$PROJECT_FILE" && rm -f "$PROJECT_BACKUP"
+    rm -f "$EXPORT_LOG"
+}
+trap cleanup EXIT
+
 # Inject RELEASE_VERSION into project.godot (replaces whatever version is currently set)
 sed -i "s/config\/version=\"[^\"]*\"/config\/version=\"$RELEASE_VERSION\"/" project.godot
 
@@ -20,7 +31,6 @@ echo "Set project.godot config/version to: $RELEASE_VERSION"
 echo "Exporting Win build..."
 
 # Run Godot export with the correct path, keeping a copy of the output
-EXPORT_LOG=$(mktemp)
 "$GODOT_EXECUTABLE" --headless --export-release "Windows" 2>&1 | tee "$EXPORT_LOG"
 
 # Store the export exit code
@@ -30,7 +40,6 @@ EXPORT_EXIT_CODE=${PIPESTATUS[0]}
 if ! bash "$(dirname "$0")/check_export_log.sh" "$EXPORT_LOG" && [ $EXPORT_EXIT_CODE -eq 0 ]; then
     EXPORT_EXIT_CODE=1
 fi
-rm -f "$EXPORT_LOG"
 
 if [ $EXPORT_EXIT_CODE -eq 0 ]; then
     echo "Export successful, creating zip file..."
