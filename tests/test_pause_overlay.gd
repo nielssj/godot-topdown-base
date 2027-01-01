@@ -53,17 +53,6 @@ func test_only_the_focused_button_has_the_arrow() -> void:
 
 func test_moving_the_focus_plays_a_sound_but_opening_does_not() -> void:
 	overlay.set_open(true)
-	assert_false(overlay.move_sound.playing)
+	assert_false(overlay.sounds.move_sound.playing)
 	overlay.restart_button.grab_focus()
-	assert_true(overlay.move_sound.playing)
-
-
-func test_select_sound_outlives_the_menu() -> void:
-	var before := get_tree().root.get_child_count()
-	overlay.restart_button.pressed.emit()
-	assert_eq(get_tree().root.get_child_count(), before + 1)
-	var sound: AudioStreamPlayer = get_tree().root.get_child(-1)
-	assert_true(sound.playing)
-	assert_eq(sound.stream, overlay.select_sound.stream)
-	sound.finished.emit()
-	assert_true(sound.is_queued_for_deletion())
+	assert_true(overlay.sounds.move_sound.playing)

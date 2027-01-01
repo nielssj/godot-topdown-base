@@ -12,8 +12,7 @@ const FOCUS_ARROW = "→ "
 @onready var resume_button: Button = $UIContainer/VBoxContainer/ResumeButton
 @onready var restart_button: Button = $UIContainer/VBoxContainer/RestartButton
 @onready var exit_button: Button = $UIContainer/VBoxContainer/ExitButton
-@onready var move_sound: AudioStreamPlayer = $MoveSound
-@onready var select_sound: AudioStreamPlayer = $SelectSound
+@onready var sounds: MenuSounds = $MenuSounds
 
 # True when the last input came from a controller
 var use_joypad: bool = false
@@ -71,21 +70,12 @@ func _setup_button(button: Button, text: String, picked: Signal) -> void:
 func _on_focus_entered(button: Button) -> void:
 	_update_button(button)
 	if not _opening:
-		move_sound.play()
+		sounds.play_move()
 
 
 func _on_pressed(picked: Signal) -> void:
-	_play_select_sound()
+	sounds.play_select()
 	picked.emit()
-
-
-# Restarting frees the menu, so a copy outside the scene plays the sound to the end
-func _play_select_sound() -> void:
-	var sound: AudioStreamPlayer = select_sound.duplicate()
-	sound.process_mode = Node.PROCESS_MODE_ALWAYS
-	sound.finished.connect(sound.queue_free)
-	get_tree().root.add_child(sound)
-	sound.play()
 
 
 func _set_button_text(button: Button, text: String) -> void:
