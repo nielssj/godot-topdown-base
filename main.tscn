@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://cc37laolqa14i" path="res://core/GameManager.gd" id="6_7mycd"]
 [ext_resource type="Script" uid="uid://bud4v6ynfr5go" path="res://core/FollowCamera.gd" id="7_follow"]
 [ext_resource type="PackedScene" uid="uid://llti06s82pw6" path="res://ui/version_label.tscn" id="8_version"]
+[ext_resource type="PackedScene" uid="uid://v0ohjmajvu8d" path="res://ui/pause_overlay.tscn" id="9_pause"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ig7tw"]
 sky_horizon_color = Color(0.662243, 0.671743, 0.686743, 1)
@@ -55,7 +56,14 @@ game_manager = NodePath("../GameManager")
 
 [node name="VersionLabel" parent="." instance=ExtResource("8_version")]
 
+[node name="PauseOverlay" parent="." instance=ExtResource("9_pause")]
+visible = false
+
 [node name="GameManager" type="Node" parent="." unique_id=1444003648]
 script = ExtResource("6_7mycd")
 
 [connection signal="died" from="Player" to="GameManager" method="_on_player_died"]
+[connection signal="paused_changed" from="GameManager" to="PauseOverlay" method="set_open"]
+[connection signal="exited" from="PauseOverlay" to="GameManager" method="_on_exited"]
+[connection signal="restart_requested" from="PauseOverlay" to="GameManager" method="_on_restart_requested"]
+[connection signal="resumed" from="PauseOverlay" to="GameManager" method="_on_resumed"]

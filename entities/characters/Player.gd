@@ -22,6 +22,12 @@ func _ready() -> void:
 	spawn_position = global_position
 
 
+func _notification(what: int) -> void:
+	# A fire button let go while the game is paused is never seen, so let go of it now
+	if what == NOTIFICATION_PAUSED and is_node_ready():
+		_release_weapon()
+
+
 # Stand still and hold fire, e.g. while a menu that does not pause the game is open
 func set_frozen(frozen: bool) -> void:
 	enable_control = not frozen

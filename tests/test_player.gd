@@ -52,3 +52,10 @@ func test_freezing_releases_the_weapon():
 	player.weapon.fire_pressed()
 	player.set_frozen(true)
 	assert_false(fire_mode._is_firing)
+
+func test_pausing_releases_the_weapon():
+	var fire_mode := AutoFireMode.new()
+	player.weapon.fire_mode = fire_mode
+	player.weapon.fire_pressed()
+	player.notification(Node.NOTIFICATION_PAUSED)
+	assert_false(fire_mode._is_firing)
