@@ -28,6 +28,10 @@ shapes/navigation/3d/enable_edge_connections=false
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[filesystem]
+
+import/blender/enabled=false
+
 [global_group]
 
 player=""
