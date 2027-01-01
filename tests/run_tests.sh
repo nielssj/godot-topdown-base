@@ -15,4 +15,11 @@ if [ -n "$SKIPPED" ]; then
     [ "$EXIT_CODE" -eq 0 ] && EXIT_CODE=1
 fi
 
+# GUT also exits with 0 when it runs nothing, e.g. without the class cache or when no test matches
+# the arguments. The number of tests is in the totals, which it only prints after a real run
+if ! grep -qE '^Tests +[1-9]' "$TEST_LOG"; then
+    echo "No tests ran. In a fresh checkout, run 'godot --headless --import' first."
+    [ "$EXIT_CODE" -eq 0 ] && EXIT_CODE=1
+fi
+
 exit "$EXIT_CODE"

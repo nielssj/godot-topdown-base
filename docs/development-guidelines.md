@@ -15,13 +15,13 @@ Arguments are passed on to GUT:
 | `-gselect=test_player` | Only the scripts with `test_player` in their file name |
 | `-gunit_test_name=respawn` | Only the tests with `respawn` in their name |
 
-Run the full suite before committing. The script also fails when a test file could not be loaded. Use a timeout when running it unattended, e.g. `timeout 60 bash ./tests/run_tests.sh`.
+Run the full suite before committing. The script also fails when a test file could not be loaded or when no test ran. Use a timeout when running it unattended, e.g. `timeout 60 bash ./tests/run_tests.sh`.
 
 ### Class cache
 
 Godot keeps the `class_name` types in a cache in the `.godot` folder, which is not in git. Rebuild it with `godot --headless --import`:
 
-- **In a fresh checkout or worktree**, before the first test run. Without it GUT reports missing class names and stops, and **the script still exits with 0 although no test ran**. A real run ends with a summary of the totals
+- **In a fresh checkout or worktree**, before the first test run. Without it GUT reports missing class names and no test runs
 - **After adding, renaming or removing a `class_name`.** Otherwise scripts that use it fail with errors like `Identifier "X" not declared in the current scope`
 
 The import also creates the `.uid` file of a new script. Commit it with the script.
