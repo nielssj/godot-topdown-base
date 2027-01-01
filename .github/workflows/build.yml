@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: ''
+      release_id:
+        description: 'Draft release to upload the builds to (the caller needs contents: write)'
+        required: false
+        type: string
+        default: ''
     outputs:
       linux_artifact_path:
         description: 'Path to the Linux build artifact'
@@ -75,9 +80,9 @@ jobs:
       run: |
         if [ "${{ inputs.tag_name }}" != "" ]; then
           mv dist/${GAME_NAME}-linux.zip dist/${GAME_NAME}-linux-${{ inputs.tag_name }}.zip
-          mv dist/${GAME_NAME}-win.zip dist/${GAME_NAME}-win-${{ inputs.tag_name }}.zip
+          mv dist/${GAME_NAME}-win.zip dist/${GAME_NAME}-windows-${{ inputs.tag_name }}.zip
           echo "linux_path=dist/${GAME_NAME}-linux-${{ inputs.tag_name }}.zip" >> $GITHUB_OUTPUT
-          echo "windows_path=dist/${GAME_NAME}-win-${{ inputs.tag_name }}.zip" >> $GITHUB_OUTPUT
+          echo "windows_path=dist/${GAME_NAME}-windows-${{ inputs.tag_name }}.zip" >> $GITHUB_OUTPUT
         else
           echo "linux_path=dist/${GAME_NAME}-linux.zip" >> $GITHUB_OUTPUT
           echo "windows_path=dist/${GAME_NAME}-win.zip" >> $GITHUB_OUTPUT
@@ -91,3 +96,22 @@ jobs:
         if-no-files-found: error
         path: dist
         retention-days: 5
+
+    # A draft release has no tag yet, so it is found by ID. scripts/publish.sh expects these file names.
+    - name: Upload builds to draft release
+      if: inputs.release_id != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_ID: ${{ inputs.release_id }}
+        REPO: ${{ github.repository }}
+      run: |
+        for file in dist/*.zip; do
+          name=$(basename "$file")
+          # Replace the asset if an earlier run already uploaded it
+          old_id=$(gh api "repos/$REPO/releases/$RELEASE_ID/assets" --paginate --jq ".[] | select(.name == \"$name\") | .id")
+          if [ -n "$old_id" ]; then
+            gh api -X DELETE "repos/$REPO/releases/assets/$old_id"
+          fi
+          gh api -X POST "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=$name" \
+            -H "Content-Type: application/zip" --input "$file" --jq '"Uploaded " + .name'
+        done
