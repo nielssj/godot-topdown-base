@@ -25,3 +25,37 @@ func test_player_initialization():
 func test_damage_taken_plays_damage_animation():
 	player.damage_taken.emit(1, null)
 	assert_eq(player.animation_player.current_animation, Player.DAMAGE_ANIMATION)
+
+func test_spawn_position_is_where_the_player_is_placed():
+	var placed: Player = PlayerScene.instantiate()
+	placed.position = Vector3(1, 2, 3)
+	add_child_autofree(placed)
+	assert_eq(placed.spawn_position, Vector3(1, 2, 3))
+
+func test_respawn_returns_to_the_spawn_position_standing_still():
+	player.spawn_position = Vector3(1, 2, 3)
+	player.global_position = Vector3(0, -20, 0)
+	player.velocity = Vector3(1, -30, 0)
+	player.respawn()
+	assert_eq(player.global_position, Vector3(1, 2, 3))
+	assert_eq(player.velocity, Vector3.ZERO)
+
+func test_set_frozen_toggles_control():
+	player.set_frozen(true)
+	assert_false(player.enable_control)
+	player.set_frozen(false)
+	assert_true(player.enable_control)
+
+func test_freezing_releases_the_weapon():
+	var fire_mode := AutoFireMode.new()
+	player.weapon.fire_mode = fire_mode
+	player.weapon.fire_pressed()
+	player.set_frozen(true)
+	assert_false(fire_mode._is_firing)
+
+func test_pausing_releases_the_weapon():
+	var fire_mode := AutoFireMode.new()
+	player.weapon.fire_mode = fire_mode
+	player.weapon.fire_pressed()
+	player.notification(Node.NOTIFICATION_PAUSED)
+	assert_false(fire_mode._is_firing)

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://b5lbhq83dqj5x"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="MenuItem" type="Button"]
+theme_override_colors/font_color = Color(0.76, 0.76, 0.76, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 46
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "MENU ITEM"
+flat = true
+alignment = 2
