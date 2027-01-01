@@ -30,6 +30,9 @@ echo "Set project.godot config/version to: $RELEASE_VERSION"
 
 echo "Exporting Linux build..."
 
+# Godot does not log the errors of an earlier export again when it reuses its export cache
+rm -rf .godot/exported
+
 # Run Godot export with the correct path, keeping a copy of the output
 "$GODOT_EXECUTABLE" --headless --export-release "Linux" 2>&1 | tee "$EXPORT_LOG"
 
