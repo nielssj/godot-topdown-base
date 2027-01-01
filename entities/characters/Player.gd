@@ -4,6 +4,8 @@ extends Character
 @export var speed: float = 4.0
 @export var fall_acceleration: float = 75.0
 @export var enable_control: bool = true
+# Falling below this height puts the player back at spawn_position
+@export var fall_threshold: float = -10.0
 
 @onready var mesh = $Mesh
 @onready var weapon: Weapon = get_node_or_null("Mesh/Weapon")
@@ -12,7 +14,31 @@ extends Character
 const CASTING_ANIMATION = "PlayerAnimations/Casting"
 const DAMAGE_ANIMATION = "PlayerAnimations/Pulse"
 
+# Where the player returns to after a fall. Starts as the position the player is placed at
+var spawn_position: Vector3 = Vector3.ZERO
+
+
+func _ready() -> void:
+	spawn_position = global_position
+
+
+# Stand still and hold fire, e.g. while a menu that does not pause the game is open
+func set_frozen(frozen: bool) -> void:
+	enable_control = not frozen
+	if frozen:
+		_release_weapon()
+
+
+func _release_weapon() -> void:
+	if weapon:
+		weapon.fire_released()
+
+
 func _physics_process(delta):
+	# Without control the player stands still, but still falls
+	velocity.x = 0.0
+	velocity.z = 0.0
+
 	# Handle movement input only if control is enabled
 	if enable_control:
 		# Two-axis input (supporting both WASD and controller joystick)
@@ -31,18 +57,28 @@ func _physics_process(delta):
 		velocity.x = direction.x * effective_speed
 		velocity.z = direction.z * effective_speed
 
-		# Downward velocity (gravity) - always apply
-		velocity.y -= fall_acceleration * delta
+	# Downward velocity (gravity) - always apply
+	velocity.y -= fall_acceleration * delta
 
-		# Move
-		move_and_slide()
+	# Move
+	move_and_slide()
 
-		# Trigger weapon
-		if weapon and Input.is_action_just_pressed("fire"):
+	# Trigger weapon
+	if enable_control and weapon:
+		if Input.is_action_just_pressed("fire"):
 			animation_player.play(CASTING_ANIMATION)
 			weapon.fire_pressed()
-		if weapon and Input.is_action_just_released("fire"):
+		if Input.is_action_just_released("fire"):
 			weapon.fire_released()
+
+	if global_position.y < fall_threshold:
+		respawn()
+
+
+# Put the player back at spawn_position, standing still
+func respawn() -> void:
+	global_position = spawn_position
+	velocity = Vector3.ZERO
 
 
 func _on_damage_taken(_amount: int, _source: Node3D) -> void:
