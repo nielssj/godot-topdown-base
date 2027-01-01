@@ -19,11 +19,18 @@ echo "Set project.godot config/version to: $RELEASE_VERSION"
 
 echo "Exporting Linux build..."
 
-# Run Godot export with the correct path
-"$GODOT_EXECUTABLE" --headless --export-release "Linux"
+# Run Godot export with the correct path, keeping a copy of the output
+EXPORT_LOG=$(mktemp)
+"$GODOT_EXECUTABLE" --headless --export-release "Linux" 2>&1 | tee "$EXPORT_LOG"
 
 # Store the export exit code
-EXPORT_EXIT_CODE=$?
+EXPORT_EXIT_CODE=${PIPESTATUS[0]}
+
+# Godot can exit with 0 after a broken export, so errors in the output fail it too
+if ! bash "$(dirname "$0")/check_export_log.sh" "$EXPORT_LOG" && [ $EXPORT_EXIT_CODE -eq 0 ]; then
+    EXPORT_EXIT_CODE=1
+fi
+rm -f "$EXPORT_LOG"
 
 if [ $EXPORT_EXIT_CODE -eq 0 ]; then
     echo "Export successful, creating zip file..."
