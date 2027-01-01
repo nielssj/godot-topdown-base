@@ -1,19 +1,20 @@
 class_name PauseOverlay
 extends CanvasLayer
 
-## The pause menu. It only reports what the player picks; GameManager pauses, restarts and exits.
+## The pause menu. It only reports what the player picks; GameManager acts on it.
 
 signal resumed
 signal restart_requested
+signal level_select_requested
 signal exited
 
 const FOCUS_ARROW = "→ "
 
 @onready var resume_button: Button = $UIContainer/VBoxContainer/ResumeButton
 @onready var restart_button: Button = $UIContainer/VBoxContainer/RestartButton
+@onready var levels_button: Button = $UIContainer/VBoxContainer/LevelsButton
 @onready var exit_button: Button = $UIContainer/VBoxContainer/ExitButton
-@onready var move_sound: AudioStreamPlayer = $MoveSound
-@onready var select_sound: AudioStreamPlayer = $SelectSound
+@onready var sounds: MenuSounds = $MenuSounds
 
 # True when the last input came from a controller
 var use_joypad: bool = false
@@ -31,6 +32,7 @@ func _ready() -> void:
 	use_joypad = not Input.get_connected_joypads().is_empty()
 	_setup_button(resume_button, "RESUME", resumed)
 	_setup_button(restart_button, restart_text(use_joypad), restart_requested)
+	_setup_button(levels_button, "LEVELS", level_select_requested)
 	_setup_button(exit_button, "EXIT GAME", exited)
 
 
@@ -71,21 +73,12 @@ func _setup_button(button: Button, text: String, picked: Signal) -> void:
 func _on_focus_entered(button: Button) -> void:
 	_update_button(button)
 	if not _opening:
-		move_sound.play()
+		sounds.play_move()
 
 
 func _on_pressed(picked: Signal) -> void:
-	_play_select_sound()
+	sounds.play_select()
 	picked.emit()
-
-
-# Restarting frees the menu, so a copy outside the scene plays the sound to the end
-func _play_select_sound() -> void:
-	var sound: AudioStreamPlayer = select_sound.duplicate()
-	sound.process_mode = Node.PROCESS_MODE_ALWAYS
-	sound.finished.connect(sound.queue_free)
-	get_tree().root.add_child(sound)
-	sound.play()
 
 
 func _set_button_text(button: Button, text: String) -> void:
@@ -104,3 +97,8 @@ func set_open(open: bool) -> void:
 		_opening = true
 		resume_button.grab_focus()
 		_opening = false
+
+
+# The level selector takes the place of the menu
+func _on_level_select_changed(open: bool) -> void:
+	set_open(not open)

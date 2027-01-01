@@ -1,14 +1,16 @@
 [gd_scene format=3 uid="uid://cv6d4b8kdf7ai"]
 
-[ext_resource type="PackedScene" uid="uid://cjtt0yoyafi6y" path="res://levels/level_2.tscn" id="1_7mycd"]
-[ext_resource type="PackedScene" uid="uid://by7ldkuod88y8" path="res://levels/level_1.tscn" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://b4dhspbj0c33u" path="res://core/LevelLoader.gd" id="1_loader"]
+[ext_resource type="Script" uid="uid://clynexc661jxm" path="res://core/LevelConfig.gd" id="1_config"]
+[ext_resource type="Resource" uid="uid://ofdybp254sej" path="res://levels/configs/level_1.tres" id="1_level_1"]
+[ext_resource type="Resource" uid="uid://biapn6v63lys2" path="res://levels/configs/level_2.tres" id="1_level_2"]
 [ext_resource type="PackedScene" uid="uid://bldrnvf6vxgv4" path="res://entities/characters/Player.tscn" id="2_0xm2m"]
-[ext_resource type="PackedScene" uid="uid://c3sx6pjjffgd" path="res://entities/characters/NPC.tscn" id="3_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://dsbla086huyuy" path="res://ui/hud.tscn" id="5_7mycd"]
 [ext_resource type="Script" uid="uid://cc37laolqa14i" path="res://core/GameManager.gd" id="6_7mycd"]
 [ext_resource type="Script" uid="uid://bud4v6ynfr5go" path="res://core/FollowCamera.gd" id="7_follow"]
 [ext_resource type="PackedScene" uid="uid://llti06s82pw6" path="res://ui/version_label.tscn" id="8_version"]
 [ext_resource type="PackedScene" uid="uid://v0ohjmajvu8d" path="res://ui/pause_overlay.tscn" id="9_pause"]
+[ext_resource type="PackedScene" uid="uid://nrff18b6jjms" path="res://ui/level_selector.tscn" id="10_selector"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ig7tw"]
 sky_horizon_color = Color(0.662243, 0.671743, 0.686743, 1)
@@ -39,16 +41,12 @@ lerp_speed = 5.0
 target_path = NodePath("../../Player")
 offset = Vector3(0, 5, 4)
 
-[node name="Level1" parent="." unique_id=379026618 instance=ExtResource("1_ig7tw")]
-visible = false
-
-[node name="Level2" parent="." unique_id=2088085139 instance=ExtResource("1_7mycd")]
+[node name="Level" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("1_loader")
+levels = Array[ExtResource("1_config")]([ExtResource("1_level_1"), ExtResource("1_level_2")])
+player = NodePath("../Player")
 
 [node name="Player" parent="." unique_id=99034440 instance=ExtResource("2_0xm2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
-
-[node name="NPC" parent="." unique_id=1671086397 instance=ExtResource("3_1bvp3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)
 
 [node name="MainHUD" parent="." unique_id=237475945 node_paths=PackedStringArray("game_manager") instance=ExtResource("5_7mycd")]
 visible = false
@@ -56,13 +54,23 @@ game_manager = NodePath("../GameManager")
 
 [node name="VersionLabel" parent="." instance=ExtResource("8_version")]
 
+[node name="LevelSelector" parent="." node_paths=PackedStringArray("level_loader") instance=ExtResource("10_selector")]
+visible = false
+level_loader = NodePath("../Level")
+
 [node name="PauseOverlay" parent="." instance=ExtResource("9_pause")]
 visible = false
 
-[node name="GameManager" type="Node" parent="." unique_id=1444003648]
+[node name="GameManager" type="Node" parent="." unique_id=1444003648 node_paths=PackedStringArray("level_loader")]
 script = ExtResource("6_7mycd")
+level_loader = NodePath("../Level")
 
 [connection signal="died" from="Player" to="GameManager" method="_on_player_died"]
+[connection signal="cancelled" from="LevelSelector" to="GameManager" method="_on_level_select_cancelled"]
+[connection signal="level_selected" from="LevelSelector" to="GameManager" method="_on_level_selected"]
+[connection signal="level_select_changed" from="GameManager" to="LevelSelector" method="set_open"]
+[connection signal="level_select_changed" from="GameManager" to="PauseOverlay" method="_on_level_select_changed"]
+[connection signal="level_select_requested" from="PauseOverlay" to="GameManager" method="_on_level_select_requested"]
 [connection signal="paused_changed" from="GameManager" to="PauseOverlay" method="set_open"]
 [connection signal="exited" from="PauseOverlay" to="GameManager" method="_on_exited"]
 [connection signal="restart_requested" from="PauseOverlay" to="GameManager" method="_on_restart_requested"]

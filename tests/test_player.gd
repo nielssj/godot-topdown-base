@@ -63,3 +63,7 @@ func test_pausing_releases_the_weapon():
 func test_damage_plays_the_hurt_sound():
 	player.damage(1)
 	assert_true(player.hurt_sound.playing)
+
+func test_death_freezes_the_player():
+	player.damage(player.health)
+	assert_false(player.enable_control)

@@ -215,3 +215,28 @@ func test_death_plays_the_death_sound():
 	assert_false(npc.death_sound.playing)
 	npc.damage(npc.health)
 	assert_true(npc.death_sound.playing)
+
+
+func test_stops_attacking_a_dead_target():
+	var victim := Character.new()
+	add_child_autofree(victim)
+	victim.global_position = Vector3(1.5, 0.0, 0.0)  # within default attack_range of 2.0
+	npc.target = victim
+	npc.state = NPC.State.ATTACKING
+	npc._physics_process(0.0)
+	assert_eq(npc.state, NPC.State.ATTACKING)
+
+	victim.is_dead = true
+	npc._physics_process(0.0)
+	assert_eq(npc.state, NPC.State.IDLE)
+	assert_null(npc.target)
+
+
+func test_dead_npc_stays_dead_when_its_target_dies():
+	var victim := Character.new()
+	add_child_autofree(victim)
+	npc.target = victim
+	npc.died.emit()
+	victim.is_dead = true
+	npc._physics_process(0.0)
+	assert_eq(npc.state, NPC.State.DEAD)

@@ -13,8 +13,8 @@ Put audio files in `audio/` and record the source and licence of every file in [
 | `Obstacle.tscn` | `ExplodeSound` | Out of health. The obstacle is freed when the sound ends | `explosionCrunch_000.ogg` |
 | `Player.tscn` | `HurtSound` | Damage taken | `phaserDown2.ogg` |
 | `NPC.tscn` | `DeathSound` | Death | `phaserDown3.ogg` |
-| `pause_overlay.tscn` | `MoveSound` | Another button gets the focus | `tick_002.ogg` |
-| `pause_overlay.tscn` | `SelectSound` | A button is pressed. A copy outside the scene plays it, so a restart does not cut it off | `confirmation_001.ogg` |
+| `menu_sounds.tscn`, in every menu | `MoveSound` | Another item gets the focus | `tick_002.ogg` |
+| `menu_sounds.tscn`, in every menu | `SelectSound` | An item is picked. A copy outside the scene plays it, so a restart does not cut it off | `confirmation_001.ogg` |
 
 To swap a sound, set the `Stream` of its player node.
 

@@ -109,6 +109,3 @@ bus = &"SFX"
 [connection signal="damage_taken" from="." to="." method="_on_damage_taken"]
 [connection signal="died" from="." to="." method="_on_died"]
 [connection signal="body_entered" from="VisionArea" to="." method="_on_vision_area_body_entered"]
-[connection signal="navigation_finished" from="NavigationAgent3D" to="." method="_on_navigation_agent_3d_navigation_finished"]
-[connection signal="path_changed" from="NavigationAgent3D" to="." method="_on_navigation_agent_3d_path_changed"]
-[connection signal="target_reached" from="NavigationAgent3D" to="." method="_on_navigation_agent_3d_target_reached"]

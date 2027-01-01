@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://efyqav38tyi0" path="res://ui/pause_overlay.gd" id="1_pause"]
 [ext_resource type="PackedScene" uid="uid://b5lbhq83dqj5x" path="res://ui/menu_item.tscn" id="2_item"]
-[ext_resource type="AudioStream" uid="uid://cf1hmdv840ok0" path="res://audio/kenney/tick_002.ogg" id="snd_tick_002"]
-[ext_resource type="AudioStream" uid="uid://cmlyoae4n3qdi" path="res://audio/kenney/confirmation_001.ogg" id="snd_confirmation_001"]
+[ext_resource type="PackedScene" uid="uid://ciws5d5fhe5hr" path="res://ui/menu_sounds.tscn" id="3_sounds"]
 
 [node name="PauseOverlay" type="CanvasLayer"]
 layer = 2
@@ -35,9 +34,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -160.0
-offset_top = -100.0
+offset_top = -138.0
 offset_right = 160.0
-offset_bottom = 100.0
+offset_bottom = 138.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -52,23 +51,25 @@ text = "RESUME"
 [node name="RestartButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../ResumeButton")
-focus_neighbor_bottom = NodePath("../ExitButton")
-focus_next = NodePath("../ExitButton")
+focus_neighbor_bottom = NodePath("../LevelsButton")
+focus_next = NodePath("../LevelsButton")
 focus_previous = NodePath("../ResumeButton")
 text = "RESTART"
 
-[node name="ExitButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
+[node name="LevelsButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
 layout_mode = 2
 focus_neighbor_top = NodePath("../RestartButton")
+focus_neighbor_bottom = NodePath("../ExitButton")
+focus_next = NodePath("../ExitButton")
+focus_previous = NodePath("../RestartButton")
+text = "LEVELS"
+
+[node name="ExitButton" parent="UIContainer/VBoxContainer" instance=ExtResource("2_item")]
+layout_mode = 2
+focus_neighbor_top = NodePath("../LevelsButton")
 focus_neighbor_bottom = NodePath("../ResumeButton")
 focus_next = NodePath("../ResumeButton")
-focus_previous = NodePath("../RestartButton")
+focus_previous = NodePath("../LevelsButton")
 text = "EXIT GAME"
 
-[node name="MoveSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("snd_tick_002")
-bus = &"SFX"
-
-[node name="SelectSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("snd_confirmation_001")
-bus = &"SFX"
+[node name="MenuSounds" parent="." instance=ExtResource("3_sounds")]

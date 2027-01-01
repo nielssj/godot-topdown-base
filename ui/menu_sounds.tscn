@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ciws5d5fhe5hr"]
+
+[ext_resource type="Script" uid="uid://ctefb51xccpdu" path="res://ui/menu_sounds.gd" id="1_sounds"]
+[ext_resource type="AudioStream" uid="uid://cf1hmdv840ok0" path="res://audio/kenney/tick_002.ogg" id="snd_tick_002"]
+[ext_resource type="AudioStream" uid="uid://cmlyoae4n3qdi" path="res://audio/kenney/confirmation_001.ogg" id="snd_confirmation_001"]
+
+[node name="MenuSounds" type="Node"]
+script = ExtResource("1_sounds")
+
+[node name="MoveSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_tick_002")
+bus = &"SFX"
+
+[node name="SelectSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_confirmation_001")
+bus = &"SFX"

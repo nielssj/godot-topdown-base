@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LevelConfig" format=3 uid="uid://biapn6v63lys2"]
+
+[ext_resource type="Script" uid="uid://clynexc661jxm" path="res://core/LevelConfig.gd" id="1_config"]
+[ext_resource type="PackedScene" uid="uid://cjtt0yoyafi6y" path="res://levels/level_2.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_config")
+title = "Level 2"
+scene = ExtResource("2_scene")
