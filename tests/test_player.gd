@@ -59,3 +59,7 @@ func test_pausing_releases_the_weapon():
 	player.weapon.fire_pressed()
 	player.notification(Node.NOTIFICATION_PAUSED)
 	assert_false(fire_mode._is_firing)
+
+func test_damage_plays_the_hurt_sound():
+	player.damage(1)
+	assert_true(player.hurt_sound.playing)

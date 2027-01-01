@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://biqqslic5soky" path="res://entities/environment/Obstacle.gd" id="1_au88t"]
 [ext_resource type="AnimationLibrary" uid="uid://de4cv70hmf40" path="res://entities/environment/obstacle/ObstacleAnimations.res" id="2_u44cc"]
+[ext_resource type="AudioStream" uid="uid://dpa0pqcnykrv0" path="res://audio/kenney/explosionCrunch_000.ogg" id="snd_explosionCrunch_000"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vn7o3"]
 albedo_color = Color(0.27058825, 0.36078432, 0.20392157, 1)
@@ -53,5 +54,9 @@ one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_au88t")
 draw_pass_1 = SubResource("BoxMesh_f64dj")
+
+[node name="ExplodeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_explosionCrunch_000")
+bus = &"SFX"
 
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]

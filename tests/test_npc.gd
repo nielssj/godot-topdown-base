@@ -208,3 +208,10 @@ func test_tick_chasing_sets_nonzero_velocity_when_target_is_distant():
 
 	assert_ne(npc.velocity, Vector3.ZERO,
 		"NPC should have non-zero velocity when chasing a target well beyond attack range")
+
+
+func test_death_plays_the_death_sound():
+	npc.damage(1)
+	assert_false(npc.death_sound.playing)
+	npc.damage(npc.health)
+	assert_true(npc.death_sound.playing)

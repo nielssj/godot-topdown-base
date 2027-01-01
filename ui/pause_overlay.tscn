@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://efyqav38tyi0" path="res://ui/pause_overlay.gd" id="1_pause"]
 [ext_resource type="PackedScene" uid="uid://b5lbhq83dqj5x" path="res://ui/menu_item.tscn" id="2_item"]
+[ext_resource type="AudioStream" uid="uid://cf1hmdv840ok0" path="res://audio/kenney/tick_002.ogg" id="snd_tick_002"]
+[ext_resource type="AudioStream" uid="uid://cmlyoae4n3qdi" path="res://audio/kenney/confirmation_001.ogg" id="snd_confirmation_001"]
 
 [node name="PauseOverlay" type="CanvasLayer"]
 layer = 2
@@ -62,3 +64,11 @@ focus_neighbor_bottom = NodePath("../ResumeButton")
 focus_next = NodePath("../ResumeButton")
 focus_previous = NodePath("../RestartButton")
 text = "EXIT GAME"
+
+[node name="MoveSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_tick_002")
+bus = &"SFX"
+
+[node name="SelectSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_confirmation_001")
+bus = &"SFX"

@@ -10,6 +10,7 @@ extends Character
 @onready var mesh = $Mesh
 @onready var weapon: Weapon = get_node_or_null("Mesh/Weapon")
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var hurt_sound: AudioStreamPlayer = $HurtSound
 
 const CASTING_ANIMATION = "PlayerAnimations/Casting"
 const DAMAGE_ANIMATION = "PlayerAnimations/Pulse"
@@ -90,3 +91,4 @@ func respawn() -> void:
 func _on_damage_taken(_amount: int, _source: Node3D) -> void:
 	animation_player.stop()
 	animation_player.play(DAMAGE_ANIMATION)
+	hurt_sound.play()

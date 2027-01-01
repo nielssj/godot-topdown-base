@@ -52,5 +52,16 @@ func test_damage_after_explosion_is_ignored():
 func test_death_animation_triggers_queue_free():
 	obstacle.damage(4)
 	assert_false(obstacle.is_queued_for_deletion(), "Obstacle should not be queued for deletion before animation finishes")
+	obstacle.explode_sound.stop()
 	obstacle.animation_player.animation_finished.emit(obstacle.DEATH_ANIMATION)
 	assert_true(obstacle.is_queued_for_deletion(), "Obstacle should be queued for deletion after death animation finishes")
+
+
+func test_explosion_sound_plays_to_the_end_before_queue_free():
+	obstacle.damage(4)
+	assert_true(obstacle.explode_sound.playing)
+	obstacle.animation_player.animation_finished.emit(obstacle.DEATH_ANIMATION)
+	assert_false(obstacle.visible)
+	assert_false(obstacle.is_queued_for_deletion(), "Obstacle should wait for its sound")
+	obstacle.explode_sound.finished.emit()
+	assert_true(obstacle.is_queued_for_deletion())

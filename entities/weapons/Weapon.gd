@@ -5,6 +5,8 @@ extends Node3D
 @export var pool_size: int = 10
 @export var fire_mode: FireMode
 
+@onready var fire_sound: AudioStreamPlayer = $FireSound
+
 var _pool: Array[Projectile] = []
 var source: Node3D = null
 

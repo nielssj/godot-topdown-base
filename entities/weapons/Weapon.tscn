@@ -2,7 +2,13 @@
 
 [ext_resource type="Script" uid="uid://dpbfoxs0srfgq" path="res://entities/weapons/Weapon.gd" id="1_weapon"]
 [ext_resource type="PackedScene" uid="uid://blalfkay5lf0u" path="res://entities/weapons/Projectile.tscn" id="2_projectile"]
+[ext_resource type="AudioStream" uid="uid://c5xdc6t5x5egt" path="res://audio/kenney/laserSmall_001.ogg" id="snd_laserSmall_001"]
 
 [node name="Weapon" type="Node3D" unique_id=1320248272]
 script = ExtResource("1_weapon")
 projectile_scene = ExtResource("2_projectile")
+
+[node name="FireSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_laserSmall_001")
+max_polyphony = 3
+bus = &"SFX"

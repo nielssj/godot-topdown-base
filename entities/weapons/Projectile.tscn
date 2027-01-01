@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://blalfkay5lf0u"]
 
 [ext_resource type="Script" uid="uid://dq0kya2inqtqr" path="res://entities/weapons/Projectile.gd" id="1_projectile"]
+[ext_resource type="AudioStream" uid="uid://6bnnf86aed5m" path="res://audio/kenney/impactGeneric_light_000.ogg" id="snd_impactGeneric_light_000"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_proj"]
 size = Vector3(0.2, 0.2, 0.2)
@@ -20,3 +21,7 @@ shape = SubResource("BoxShape3D_proj")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1285367378]
 mesh = SubResource("BoxMesh_proj")
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_impactGeneric_light_000")
+bus = &"SFX"

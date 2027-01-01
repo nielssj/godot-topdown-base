@@ -72,3 +72,26 @@ func test_find_source_resolves_to_character_body_ancestor():
 func test_find_source_returns_null_when_no_character_body_ancestor():
 	weapon = await _make_weapon(StubFireMode.new())
 	assert_null(weapon._find_source(), "_find_source should return null when no CharacterBody3D ancestor exists")
+
+func test_single_fire_mode_plays_the_fire_sound():
+	weapon = await _make_weapon(SingleFireModeScript.new())
+	assert_false(weapon.fire_sound.playing)
+	weapon.fire_pressed()
+	assert_true(weapon.fire_sound.playing)
+
+func test_auto_fire_mode_plays_the_fire_sound_with_a_shot():
+	weapon = await _make_weapon(AutoFireMode.new())
+	weapon.fire_pressed()
+	weapon.fire_mode.process(weapon, 0.1)
+	assert_true(weapon.fire_sound.playing)
+
+func test_projectile_plays_the_hit_sound_only_while_active():
+	weapon = await _make_weapon(StubFireMode.new())
+	var projectile := weapon._pool[0]
+	var wall := StaticBody3D.new()
+	add_child_autofree(wall)
+	projectile.body_entered.emit(wall)
+	assert_false(projectile.hit_sound.playing)
+	projectile.activate(Vector3.ZERO, Vector3.FORWARD, 1.0, 1.0, 1.0)
+	projectile.body_entered.emit(wall)
+	assert_true(projectile.hit_sound.playing)
