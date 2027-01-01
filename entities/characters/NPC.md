@@ -13,6 +13,8 @@ stateDiagram-v2
     ATTACKING --> CHASING : damage_taken with source (retargets)
     CHASING --> ATTACKING : distance ≤ attack_range
     ATTACKING --> CHASING : distance > resume_chase_range
+    CHASING --> IDLE : target dead
+    ATTACKING --> IDLE : target dead
     IDLE --> DEAD : died signal
     CHASING --> DEAD : died signal
     ATTACKING --> DEAD : died signal
@@ -22,7 +24,7 @@ stateDiagram-v2
 
 | State | Behaviour |
 |---|---|
-| `IDLE` | Stationary, waiting for a trigger. |
+| `IDLE` | Stationary, waiting for a trigger. Also entered when `target` dies, which clears `target`. |
 | `CHASING` | Moves toward `target` at `speed` m/s, rotating the model to face it each frame. Transitions to `ATTACKING` when within `attack_range`. |
 | `ATTACKING` | Stops moving, faces `target`, and fires the weapon each frame. Transitions back to `CHASING` when `target` moves beyond `resume_chase_range`. |
 | `DEAD` | Terminal. Stops moving, releases the weapon (via the `ATTACKING` exit), plays the death animation, and ignores further vision triggers. |

@@ -54,6 +54,10 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if state in [State.CHASING, State.ATTACKING] and _is_target_dead():
+		target = null
+		state = State.IDLE
+
 	# Delegate per-frame logic to the active state
 	match state:
 		State.IDLE:
@@ -64,6 +68,9 @@ func _physics_process(_delta: float) -> void:
 			_tick_attacking()
 		State.DEAD:
 			pass
+
+func _is_target_dead() -> bool:
+	return target is Character and (target as Character).is_dead
 
 func _enter_idle() -> void:
 	pass

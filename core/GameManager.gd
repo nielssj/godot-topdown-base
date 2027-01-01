@@ -8,7 +8,8 @@ signal level_select_changed(open: bool)
 
 @export var level_loader: LevelLoader
 
-# True once the game is won or lost
+# True once the game is won or lost. The first result stands, so a projectile still in the air
+# cannot turn a loss into a win
 var game_over: bool = false
 # True while the level selector is open. The game is paused then
 var selecting_level: bool = false
@@ -85,7 +86,7 @@ func _on_exited() -> void:
 
 
 func _on_enemy_died() -> void:
-	if _are_all_enemies_dead():
+	if not game_over and _are_all_enemies_dead():
 		game_over = true
 		game_won.emit()
 
@@ -98,5 +99,7 @@ func _are_all_enemies_dead() -> bool:
 
 
 func _on_player_died() -> void:
+	if game_over:
+		return
 	game_over = true
 	game_lost.emit()

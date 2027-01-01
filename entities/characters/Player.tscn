@@ -46,3 +46,4 @@ stream = ExtResource("snd_phaserDown2")
 bus = &"SFX"
 
 [connection signal="damage_taken" from="." to="." method="_on_damage_taken"]
+[connection signal="died" from="." to="." method="_on_died"]

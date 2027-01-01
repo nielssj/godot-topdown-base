@@ -127,3 +127,17 @@ func test_can_restart_by_key_after_a_win() -> void:
 	npc.is_dead = true
 	npc.died.emit()
 	assert_true(gm.can_restart())
+
+
+func test_a_loss_cannot_turn_into_a_win() -> void:
+	gm._on_player_died()
+	watch_signals(gm)
+	gm._on_enemy_died()
+	assert_signal_not_emitted(gm.game_won)
+
+
+func test_a_win_cannot_turn_into_a_loss() -> void:
+	gm._on_enemy_died()
+	watch_signals(gm)
+	gm._on_player_died()
+	assert_signal_not_emitted(gm.game_lost)

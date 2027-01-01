@@ -98,3 +98,7 @@ func _on_damage_taken(_amount: int, _source: Node3D) -> void:
 	animation_player.stop()
 	animation_player.play(DAMAGE_ANIMATION)
 	hurt_sound.play()
+
+
+func _on_died() -> void:
+	set_frozen(true)
