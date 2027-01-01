@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://by7ldkuod88y8"]
 
 [ext_resource type="PackedScene" uid="uid://dl845h7q7kbo5" path="res://entities/environment/Obstacle.tscn" id="1_vn7o3"]
+[ext_resource type="PackedScene" uid="uid://c3sx6pjjffgd" path="res://entities/characters/NPC.tscn" id="2_npc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vn7o3"]
 size = Vector3(100, 1, 100)
@@ -26,3 +27,9 @@ shape = SubResource("BoxShape3D_vn7o3")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1831714574]
 mesh = SubResource("PlaneMesh_57e5w")
 skeleton = NodePath("../..")
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
+
+[node name="NPC" parent="." instance=ExtResource("2_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)

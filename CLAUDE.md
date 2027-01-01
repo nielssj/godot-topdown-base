@@ -21,20 +21,20 @@ bash ./tests/run_tests.sh
 
 In a fresh checkout or worktree, first run `godot --headless --import`, or no test runs.
 
-**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md).
+**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md). For adding a level, see [docs/levels.md](docs/levels.md).
 
 ## Project Architecture
 
-This is a 3D top-down game. The main scene (`main.tscn`) composes the game by instancing a level and the player into a shared environment.
+This is a 3D top-down game. The main scene (`main.tscn`) composes the game by loading the chosen level next to the player in a shared environment.
 
 **Scene hierarchy:**
 ```
 main.tscn (entry point)
 ├── Common/          — common objects light, camera etc
-├── Level           — instance of levels/*.tscn
+├── Level/           — LevelLoader, adds the chosen level from levels/*.tscn
 └── Player           — instance of entities/characters/Player.tscn
 ```
 
 **Key directories:**
 - `entities/characters/` — Characters including both NPC and PC
-- `levels/` — Levels containing unique compositions of environment meshes, colliders and spawn positions for characters
+- `levels/` — Levels containing unique compositions of environment meshes, colliders, enemies and the player's spawn position, and their configs

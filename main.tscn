@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://cv6d4b8kdf7ai"]
 
-[ext_resource type="PackedScene" uid="uid://cjtt0yoyafi6y" path="res://levels/level_2.tscn" id="1_7mycd"]
-[ext_resource type="PackedScene" uid="uid://by7ldkuod88y8" path="res://levels/level_1.tscn" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://b4dhspbj0c33u" path="res://core/LevelLoader.gd" id="1_loader"]
+[ext_resource type="Script" uid="uid://clynexc661jxm" path="res://core/LevelConfig.gd" id="1_config"]
+[ext_resource type="Resource" uid="uid://ofdybp254sej" path="res://levels/configs/level_1.tres" id="1_level_1"]
+[ext_resource type="Resource" uid="uid://biapn6v63lys2" path="res://levels/configs/level_2.tres" id="1_level_2"]
 [ext_resource type="PackedScene" uid="uid://bldrnvf6vxgv4" path="res://entities/characters/Player.tscn" id="2_0xm2m"]
-[ext_resource type="PackedScene" uid="uid://c3sx6pjjffgd" path="res://entities/characters/NPC.tscn" id="3_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://dsbla086huyuy" path="res://ui/hud.tscn" id="5_7mycd"]
 [ext_resource type="Script" uid="uid://cc37laolqa14i" path="res://core/GameManager.gd" id="6_7mycd"]
 [ext_resource type="Script" uid="uid://bud4v6ynfr5go" path="res://core/FollowCamera.gd" id="7_follow"]
@@ -39,16 +40,13 @@ lerp_speed = 5.0
 target_path = NodePath("../../Player")
 offset = Vector3(0, 5, 4)
 
-[node name="Level1" parent="." unique_id=379026618 instance=ExtResource("1_ig7tw")]
-visible = false
-
-[node name="Level2" parent="." unique_id=2088085139 instance=ExtResource("1_7mycd")]
+[node name="Level" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("1_loader")
+levels = Array[ExtResource("1_config")]([ExtResource("1_level_1"), ExtResource("1_level_2")])
+start_level_index = 1
+player = NodePath("../Player")
 
 [node name="Player" parent="." unique_id=99034440 instance=ExtResource("2_0xm2m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 2)
-
-[node name="NPC" parent="." unique_id=1671086397 instance=ExtResource("3_1bvp3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -3)
 
 [node name="MainHUD" parent="." unique_id=237475945 node_paths=PackedStringArray("game_manager") instance=ExtResource("5_7mycd")]
 visible = false

@@ -82,6 +82,12 @@ func _physics_process(delta):
 		respawn()
 
 
+# Put the player at the start of a level
+func place_at(start: Vector3) -> void:
+	spawn_position = start
+	respawn()
+
+
 # Put the player back at spawn_position, standing still
 func respawn() -> void:
 	global_position = spawn_position

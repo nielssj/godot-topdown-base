@@ -25,6 +25,12 @@ func _ready() -> void:
 func _find_target() -> void:
 	if target_path != NodePath() and has_node(target_path):
 		target = get_node(target_path)
+		snap_to_target()
+
+# Jump to the target, e.g. at the start of a level
+func snap_to_target() -> void:
+	global_transform = target.global_transform * Transform3D(Basis(), offset)
+	look_at(target.global_position, Vector3.UP)
 
 # Check if camera has line of sight (is not blocked by a wall)
 func _has_line_of_sight() -> bool:
