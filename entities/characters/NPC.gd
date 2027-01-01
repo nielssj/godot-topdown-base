@@ -19,6 +19,7 @@ enum State {
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var death_sound: AudioStreamPlayer = $DeathSound
 
 # The node the NPC is currently pursuing
 var target: Node3D = null
@@ -90,6 +91,7 @@ func _enter_dead() -> void:
 	collision_shape.set_deferred("disabled", true)
 	animation_player.stop()
 	animation_player.play("NPCAnimations/Death")
+	death_sound.play()
 
 func _tick_chasing() -> void:
 	if target == null:

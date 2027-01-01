@@ -1,6 +1,8 @@
 class_name Projectile
 extends Area3D
 
+@onready var hit_sound: AudioStreamPlayer = $HitSound
+
 var _velocity: Vector3 = Vector3.ZERO
 var _lifetime: float = 0.0
 var _max_lifetime: float = 0.0
@@ -46,4 +48,5 @@ func _on_body_entered(_body: Node) -> void:
 	if _body is Character:
 		(_body as Character).damage(1, _source)
 	if _active:
+		hit_sound.play()
 		deactivate()

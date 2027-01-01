@@ -2,7 +2,21 @@
 
 Each scene owns its sounds as `AudioStreamPlayer` nodes. There is no audio autoload or sound manager ([why](https://docs.godotengine.org/en/stable/tutorials/best_practices/autoloads_versus_regular_nodes.html)). Every player uses the `Music` or `SFX` bus, never `Master`, so the two can be mixed separately (`default_bus_layout.tres`).
 
-The base comes without audio files. Put them in `audio/` and record the source and licence of every file in [audio/LICENSES.md](../audio/LICENSES.md).
+Put audio files in `audio/` and record the source and licence of every file in [audio/LICENSES.md](../audio/LICENSES.md).
+
+## Sound map
+
+| Scene | Player node | Trigger | File in `audio/kenney/` |
+|---|---|---|---|
+| `Weapon.tscn` | `FireSound` | A shot, by the player or an NPC | `laserSmall_001.ogg` |
+| `Projectile.tscn` | `HitSound` | A projectile hits something | `impactGeneric_light_000.ogg` |
+| `Obstacle.tscn` | `ExplodeSound` | Out of health. The obstacle is freed when the sound ends | `explosionCrunch_000.ogg` |
+| `Player.tscn` | `HurtSound` | Damage taken | `phaserDown2.ogg` |
+| `NPC.tscn` | `DeathSound` | Death | `phaserDown3.ogg` |
+| `pause_overlay.tscn` | `MoveSound` | Another button gets the focus | `tick_002.ogg` |
+| `pause_overlay.tscn` | `SelectSound` | A button is pressed. A copy outside the scene plays it, so a restart does not cut it off | `confirmation_001.ogg` |
+
+To swap a sound, set the `Stream` of its player node.
 
 ## Adding a sound
 

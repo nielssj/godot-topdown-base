@@ -11,5 +11,6 @@ func fire_pressed(weapon: Weapon) -> bool:
 	for p in weapon._pool:
 		if not p.is_active():
 			p.activate(pos, dir, projectile_speed, projectile_lifetime, projectile_damage, weapon.source)
+			weapon.fire_sound.play()
 			return true
 	return false

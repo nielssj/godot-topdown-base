@@ -29,5 +29,6 @@ func process(weapon: Weapon, delta: float) -> void:
 	for p in weapon._pool:
 		if not p.is_active():
 			p.activate(pos, dir, projectile_speed, projectile_lifetime, projectile_damage, weapon.source)
+			weapon.fire_sound.play()
 			_cooldown = 1.0 / fire_rate
 			return
