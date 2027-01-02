@@ -9,6 +9,9 @@ extends Node
 signal fire_pressed
 signal fire_released
 
+# Without news from the client for this long, the player stops. It may have lost its connection
+const SILENCE_SECONDS := 0.5
+
 # Turn off to let go of all controls, e.g. while a menu is open
 @export var enabled: bool = true:
 	set(value):
@@ -19,9 +22,23 @@ signal fire_released
 # Where the player wants to go, at most 1 long
 var direction: Vector2 = Vector2.ZERO
 
+var _silent_seconds: float = 0.0
+var _last_frame_msec: int = Time.get_ticks_msec()
 
-func _physics_process(_delta: float) -> void:
+
+# Godot receives from the server before this
+func _process(_delta: float) -> void:
+	_last_frame_msec = Time.get_ticks_msec()
+
+
+func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
+		_silent_seconds += delta
+		if _silent_seconds > SILENCE_SECONDS:
+			direction = Vector2.ZERO
+		return
+	# Back from a background tab. The server may have taken the player away, so hear from it first
+	if Time.get_ticks_msec() - _last_frame_msec > SILENCE_SECONDS * 1000:
 		return
 	# Two-axis input (supporting both WASD and controller joystick)
 	var wanted := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if enabled else Vector2.ZERO
@@ -37,6 +54,7 @@ func _physics_process(_delta: float) -> void:
 
 @rpc("authority", "call_local", "unreliable_ordered")
 func _set_direction(value: Vector2) -> void:
+	_silent_seconds = 0.0
 	# A client can send anything
 	direction = value.limit_length(1.0) if value.is_finite() else Vector2.ZERO
 

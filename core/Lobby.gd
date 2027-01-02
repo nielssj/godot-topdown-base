@@ -6,6 +6,8 @@ extends Node
 ## https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html
 ## Without a connection Godot uses an OfflineMultiplayerPeer, which counts as the server. Code that
 ## checks multiplayer.is_server() therefore also works in single player.
+##
+## It uses WebSockets instead of the ENet from the example, because browsers do not support ENet.
 
 ## On the server: the peer has loaded the level and can be given a player
 signal player_joined(peer_id: int)
@@ -16,12 +18,21 @@ signal status_changed(text: String)
 
 const DEFAULT_PORT := 7000
 const DEFAULT_SERVER_IP := "127.0.0.1"
-# The most that ENet supports
-const MAX_CONNECTIONS := 4095
 # The server draws nothing, so without a limit it would use all the CPU it can get
 const SERVER_MAX_FPS := 60
-# A computer that went silent counts as gone after this time at the latest. Godot waits for 30 seconds
-const TIMEOUT_MSEC := 10000
+# Each side checks this often whether the other still answers, and closes the connection if not.
+# A browser does not check, but it does answer
+const HEARTBEAT_SECONDS := 10.0
+# For getting to the server and exchanging certificates
+const CONNECT_TIMEOUT_SECONDS := 10.0
+# What arrives in a background tab waits here until the player is taken out of the level
+const CLIENT_BUFFER_SIZE := 1 << 20
+const SERVER_BUFFER_SIZE := 1 << 18
+# Clients report this often that they are still running
+const ALIVE_SECONDS := 1.0
+# A client that is silent for this long is away. Browsers stop the game in a background tab, but
+# keep the connection
+const AWAY_MSEC := 3000
 
 # About the connection, kept here so it is still there after the main scene reloads
 var status: String = "":
@@ -36,7 +47,11 @@ var loaded_peers: Array[int] = []
 # Counts the times the server started the level. A client can still be loading the previous round
 # when the next one starts, and its answer then has to be ignored
 var _round: int = 0
-var _server_address: String = ""
+var _server_url: String = ""
+# On the server: when each peer in loaded_peers last reported, in milliseconds
+var _last_alive: Dictionary[int, int] = {}
+# On the server: peers that were taken out of the level, until they report again
+var _away_peers: Array[int] = []
 
 
 func _ready() -> void:
@@ -45,6 +60,11 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+	var alive_timer := Timer.new()
+	alive_timer.timeout.connect(_on_alive_timeout)
+	add_child(alive_timer)
+	alive_timer.start(ALIVE_SECONDS)
 
 	var options := parse_arguments(OS.get_cmdline_user_args())
 	if options.has("server") or OS.has_feature("dedicated_server"):
@@ -66,19 +86,18 @@ static func parse_arguments(arguments: PackedStringArray) -> Dictionary[String, 
 	return options
 
 
-## Splits "host:port" into [host, port]. Both are optional
-static func parse_address(address: String) -> Array:
+## Turns "host" or "host:port" into the URL of a server. A complete URL stays as it is
+static func to_url(address: String) -> String:
 	address = address.strip_edges()
-	# An IPv6 address has more than one colon, and no port here
-	if address.count(":") != 1:
-		return [address if address else DEFAULT_SERVER_IP, DEFAULT_PORT]
-	var host := address.get_slice(":", 0)
-	return [host if host else DEFAULT_SERVER_IP, int(address.get_slice(":", 1))]
-
-
-## Browsers do not let a game use UDP, which ENet needs
-static func can_join() -> bool:
-	return not OS.has_feature("web")
+	if "://" in address:
+		return address
+	if address.is_empty():
+		address = DEFAULT_SERVER_IP
+	if address.count(":") > 1 and not address.begins_with("["):
+		address = "[%s]" % address # IPv6
+	if address.ends_with("]") or not ":" in address:
+		address += ":%d" % DEFAULT_PORT
+	return "ws://" + address
 
 
 ## True on a server, and on a client that is connected or connecting
@@ -92,28 +111,37 @@ func is_hosting() -> bool:
 
 
 func create_game(port: int) -> Error:
-	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_server(port, MAX_CONNECTIONS)
+	var peer := WebSocketMultiplayerPeer.new()
+	peer.handshake_timeout = CONNECT_TIMEOUT_SECONDS
+	peer.outbound_buffer_size = SERVER_BUFFER_SIZE
+	var error := peer.create_server(port)
 	if error:
 		return error
 	multiplayer.multiplayer_peer = peer
 	Engine.max_fps = SERVER_MAX_FPS
-	print("Server is listening on UDP port %d" % port)
+	print("Server is listening on port %d" % port)
 	return OK
 
 
 func join_game(address: String) -> void:
 	leave_game()
-	var host_and_port := parse_address(address)
-	_server_address = "%s:%d" % host_and_port
-	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_client(host_and_port[0], host_and_port[1])
+	_server_url = to_url(address)
+	var peer := WebSocketMultiplayerPeer.new()
+	peer.handshake_timeout = CONNECT_TIMEOUT_SECONDS
+	peer.inbound_buffer_size = CLIENT_BUFFER_SIZE
+	var error := peer.create_client(_server_url)
 	if error:
-		status = "Could not connect to %s" % _server_address
+		status = failure_text(_server_url, OS.has_feature("web"))
 		return
 	multiplayer.multiplayer_peer = peer
-	_shorten_timeout(MultiplayerPeer.TARGET_PEER_SERVER)
-	status = "Connecting to %s..." % _server_address
+	status = "Connecting to %s..." % _server_url
+
+
+static func failure_text(url: String, in_browser: bool) -> String:
+	var text := "Could not connect to %s" % url
+	if in_browser and not url.begins_with("wss://"):
+		text += ". A secure page needs a wss:// address"
+	return text
 
 
 func leave_game() -> void:
@@ -122,6 +150,7 @@ func leave_game() -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	loaded_peers.clear()
+	_away_peers.clear()
 	status = ""
 
 
@@ -135,6 +164,8 @@ func restart_game() -> void:
 ## The server calls this when it has loaded the level, so the clients can load it too
 func start_round() -> void:
 	_round += 1
+	# This also brings back those who are away
+	_away_peers.clear()
 	load_game.rpc(ChosenLevel.index, _round)
 
 
@@ -155,6 +186,7 @@ func player_loaded(for_round: int) -> void:
 	if for_round != _round or peer_id in loaded_peers:
 		return
 	loaded_peers.append(peer_id)
+	_last_alive[peer_id] = Time.get_ticks_msec()
 	player_joined.emit(peer_id)
 
 
@@ -162,16 +194,41 @@ func report_loaded() -> void:
 	player_loaded.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER, _round)
 
 
-func _shorten_timeout(peer_id: int) -> void:
-	# 0 keeps the default of ENet
-	multiplayer.multiplayer_peer.get_peer(peer_id).set_timeout(0, 0, TIMEOUT_MSEC)
+## Every client calls this on the server now and then
+@rpc("any_peer", "call_remote", "reliable")
+func report_alive() -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id := multiplayer.get_remote_sender_id()
+	_last_alive[peer_id] = Time.get_ticks_msec()
+	if peer_id in _away_peers:
+		print("Peer %d is back" % peer_id)
+		_away_peers.erase(peer_id)
+		load_game.rpc_id(peer_id, ChosenLevel.index, _round)
+
+
+func _on_alive_timeout() -> void:
+	if is_hosting():
+		take_out_silent_peers(Time.get_ticks_msec())
+	elif is_online() and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		report_alive.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER)
+
+
+## Nothing about the level is sent to a client that is away, as it could not keep up with it
+func take_out_silent_peers(now_msec: int) -> void:
+	for peer_id: int in loaded_peers.duplicate():
+		if now_msec - _last_alive[peer_id] > AWAY_MSEC:
+			print("Peer %d is away" % peer_id)
+			loaded_peers.erase(peer_id)
+			_away_peers.append(peer_id)
+			player_left.emit(peer_id)
 
 
 func _on_peer_connected(peer_id: int) -> void:
 	# Clients also hear about each other
 	if multiplayer.is_server():
 		print("Peer %d connected" % peer_id)
-		_shorten_timeout(peer_id)
+		multiplayer.multiplayer_peer.get_peer(peer_id).heartbeat_interval = HEARTBEAT_SECONDS
 		load_game.rpc_id(peer_id, ChosenLevel.index, _round)
 
 
@@ -179,21 +236,24 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		print("Peer %d disconnected" % peer_id)
 		loaded_peers.erase(peer_id)
+		_away_peers.erase(peer_id)
+		_last_alive.erase(peer_id)
 		player_left.emit(peer_id)
 
 
 func _on_connected_to_server() -> void:
+	multiplayer.multiplayer_peer.get_peer(MultiplayerPeer.TARGET_PEER_SERVER).heartbeat_interval = HEARTBEAT_SECONDS
 	status = ""
 
 
 func _on_connection_failed() -> void:
 	leave_game()
-	status = "Could not connect to %s" % _server_address
+	status = failure_text(_server_url, OS.has_feature("web"))
 
 
 func _on_server_disconnected() -> void:
 	leave_game()
-	status = "Lost the connection to %s" % _server_address
+	status = "Lost the connection to %s" % _server_url
 	return_to_menu()
 
 

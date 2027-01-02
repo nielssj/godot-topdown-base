@@ -40,16 +40,30 @@ func _ready() -> void:
 		_add_player(multiplayer.get_unique_id())
 
 
-static func spawn_offset(index: int) -> Vector3:
-	var place := index % (SPAWNS_IN_CIRCLE + 1)
+static func spawn_offset(place: int) -> Vector3:
 	if place == 0:
 		return Vector3.ZERO
 	return Vector3.FORWARD.rotated(Vector3.UP, TAU * place / SPAWNS_IN_CIRCLE) * SPAWN_CIRCLE_RADIUS
 
 
+## The first place around the start with the fewest players, given where the others started
+static func pick_spawn(start: Vector3, taken: Array[Vector3]) -> Vector3:
+	var best := start
+	var fewest := taken.size() + 1
+	for place in SPAWNS_IN_CIRCLE + 1:
+		var spot := start + spawn_offset(place)
+		var players := taken.filter(spot.is_equal_approx).size()
+		if players < fewest:
+			best = spot
+			fewest = players
+	return best
+
+
 func _add_player(peer_id: int) -> void:
-	var index := get_node(spawn_path).get_child_count()
-	spawn({"peer_id": peer_id, "position": level_loader.get_spawn_position() + spawn_offset(index)})
+	var taken: Array[Vector3] = []
+	for player: Player in get_node(spawn_path).get_children():
+		taken.append(player.spawn_position)
+	spawn({"peer_id": peer_id, "position": pick_spawn(level_loader.get_spawn_position(), taken)})
 
 
 func _remove_player(peer_id: int) -> void:

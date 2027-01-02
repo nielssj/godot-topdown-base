@@ -29,3 +29,10 @@ func test_input_of_another_client_is_not_read_here() -> void:
 	input.direction = Vector2.RIGHT
 	input._physics_process(0.0)
 	assert_eq(input.direction, Vector2.RIGHT)
+
+
+func test_player_stops_when_the_client_is_silent() -> void:
+	input.set_multiplayer_authority(2)
+	input._set_direction(Vector2.RIGHT)
+	input._physics_process(PlayerInput.SILENCE_SECONDS + 0.1)
+	assert_eq(input.direction, Vector2.ZERO)
