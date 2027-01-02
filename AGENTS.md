@@ -21,7 +21,7 @@ bash ./tests/run_tests.sh
 
 In a fresh checkout or worktree, first run `godot --headless --import`, or no test runs.
 
-**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md). For adding a level, see [docs/levels.md](docs/levels.md). For the dedicated server, and for anything that changes the state of a level, see [docs/multiplayer.md](docs/multiplayer.md).
+**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md). For adding a level, see [docs/levels.md](docs/levels.md). For the dedicated server, and for anything that changes the state of a level, see [docs/multiplayer.md](docs/multiplayer.md). For playing in a browser, see [docs/web-builds.md](docs/web-builds.md).
 
 ## Project Architecture
 

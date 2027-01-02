@@ -50,10 +50,10 @@ func test_restart_text_names_the_key_or_button() -> void:
 
 func test_only_the_focused_button_has_the_arrow() -> void:
 	overlay.set_open(true)
-	assert_eq(overlay.resume_button.text, "→ RESUME")
+	assert_eq(overlay.resume_button.text, "» RESUME")
 	overlay.exit_button.mouse_entered.emit()
 	assert_eq(overlay.resume_button.text, "RESUME")
-	assert_eq(overlay.exit_button.text, "→ EXIT GAME")
+	assert_eq(overlay.exit_button.text, "» EXIT GAME")
 
 
 func test_moving_the_focus_plays_a_sound_but_opening_does_not() -> void:
@@ -61,3 +61,10 @@ func test_moving_the_focus_plays_a_sound_but_opening_does_not() -> void:
 	assert_false(overlay.sounds.move_sound.playing)
 	overlay.restart_button.grab_focus()
 	assert_true(overlay.sounds.move_sound.playing)
+
+
+func test_up_from_resume_skips_a_hidden_exit_button() -> void:
+	overlay.set_open(true)
+	overlay.exit_button.visible = false
+	assert_eq(overlay.resume_button.find_valid_focus_neighbor(SIDE_TOP), overlay.levels_button)
+	assert_eq(overlay.levels_button.find_valid_focus_neighbor(SIDE_BOTTOM), overlay.resume_button)

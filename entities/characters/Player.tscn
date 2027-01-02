@@ -8,8 +8,9 @@
 [ext_resource type="Script" uid="uid://b4slaqqsslap" path="res://core/LevelSynchronizer.gd" id="sync"]
 [ext_resource type="Script" uid="uid://b5k4q1atp2epv" path="res://entities/characters/PlayerInput.gd" id="input"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ig7tw"]
-size = Vector3(0.6, 1, 0.5)
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
+radius = 0.3
+height = 1.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvjpd"]
 albedo_color = Color(0.152941, 0.490196, 0.631373, 1)
@@ -38,7 +39,7 @@ script = ExtResource("1_7cd6r")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=537992884]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("BoxShape3D_ig7tw")
+shape = SubResource("CapsuleShape3D_ig7tw")
 
 [node name="Mesh" type="Node3D" parent="." unique_id=1046341506]
 

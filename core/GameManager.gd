@@ -62,6 +62,11 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
+# In a browser, quitting only stops the game and leaves a frozen page
+static func can_quit() -> bool:
+	return not OS.has_feature("web")
+
+
 func _on_resumed() -> void:
 	set_paused(false)
 
@@ -97,7 +102,7 @@ func _on_level_select_cancelled() -> void:
 	Lobby.leave_game()
 	if level_loader.current_level:
 		set_selecting_level(false)
-	else:
+	elif can_quit():
 		get_tree().quit()
 
 
