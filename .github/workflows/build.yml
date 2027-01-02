@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: ''
+      web_only:
+        description: 'Only build for the web, and keep the build as the artifact "web-build"'
+        required: false
+        type: boolean
+        default: false
 
 env:
   GAME_NAME: godot-topdown-base
@@ -45,25 +50,44 @@ jobs:
         mv templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
         rm Godot_v${GODOT_VERSION}-stable_export_templates.tpz
 
-    - name: Export Linux Build
+    # The game shows this in a corner. A build without a tag shows its commit
+    - name: Set Version
       env:
-        RELEASE_VERSION: ${{ inputs.tag_name }}
+        TAG_NAME: ${{ inputs.tag_name }}
+      run: echo "RELEASE_VERSION=${TAG_NAME:-dev-${GITHUB_SHA::7}}" >> "$GITHUB_ENV"
+
+    - name: Export Linux Build
+      if: ${{ !inputs.web_only }}
       run: |
         chmod +x ./scripts/export_linux.sh
         ./scripts/export_linux.sh
 
     - name: Export Windows Build
-      env:
-        RELEASE_VERSION: ${{ inputs.tag_name }}
+      if: ${{ !inputs.web_only }}
       run: |
         chmod +x ./scripts/export_win.sh
         ./scripts/export_win.sh
 
+    - name: Export Web Build
+      run: |
+        chmod +x ./scripts/export_web.sh
+        ./scripts/export_web.sh
+
+    - name: Upload web build
+      if: inputs.web_only
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: web-build
+        path: dist/${{ env.GAME_NAME }}-web.zip
+        retention-days: 7
+
     - name: Rename files for release
+      if: ${{ !inputs.web_only }}
       run: |
         if [ "${{ inputs.tag_name }}" != "" ]; then
           mv dist/${GAME_NAME}-linux.zip dist/${GAME_NAME}-linux-${{ inputs.tag_name }}.zip
           mv dist/${GAME_NAME}-win.zip dist/${GAME_NAME}-windows-${{ inputs.tag_name }}.zip
+          mv dist/${GAME_NAME}-web.zip dist/${GAME_NAME}-web-${{ inputs.tag_name }}.zip
         fi
 
     # A draft release has no tag yet, so it is found by ID. scripts/publish.sh expects these file names.

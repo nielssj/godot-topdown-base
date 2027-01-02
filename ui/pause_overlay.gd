@@ -8,7 +8,8 @@ signal restart_requested
 signal level_select_requested
 signal exited
 
-const FOCUS_ARROW = "→ "
+# In a browser, only characters in the font itself are drawn. The default font has no →
+const FOCUS_ARROW = "» "
 
 @onready var resume_button: Button = $UIContainer/VBoxContainer/ResumeButton
 @onready var restart_button: Button = $UIContainer/VBoxContainer/RestartButton
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_setup_button(restart_button, restart_text(use_joypad), restart_requested)
 	_setup_button(levels_button, "LEVELS", level_select_requested)
 	_setup_button(exit_button, "EXIT GAME", exited)
+	exit_button.visible = GameManager.can_quit()
 
 
 func _input(event: InputEvent) -> void:
