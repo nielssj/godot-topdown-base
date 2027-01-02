@@ -12,6 +12,8 @@ signal fired
 
 var _pool: Array[Projectile] = []
 var source: Node3D = null
+# The client that controls this weapon. It already showed the shot itself
+var predicted_by: int = 0
 
 func _ready() -> void:
 	source = _find_source()
@@ -56,7 +58,8 @@ func shoot(speed: float, lifetime: float, damage: float) -> bool:
 		return false
 	# Not rpc(), which also reaches clients that are still loading the level
 	for peer_id in Lobby.loaded_peers:
-		_launch.rpc_id(peer_id, pos, dir, speed, lifetime, damage)
+		if peer_id != predicted_by:
+			_launch.rpc_id(peer_id, pos, dir, speed, lifetime, damage)
 	return true
 
 @rpc("authority", "call_remote", "reliable")

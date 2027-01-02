@@ -33,6 +33,7 @@ func _ready() -> void:
 	if Lobby.is_hosting():
 		Lobby.player_joined.connect(_add_player)
 		Lobby.player_left.connect(_remove_player)
+		Lobby.command_received.connect(_on_command_received)
 		Lobby.start_round()
 	elif Lobby.is_online():
 		Lobby.report_loaded()
@@ -71,6 +72,12 @@ func _remove_player(peer_id: int) -> void:
 	var player := get_node(spawn_path).get_node_or_null(str(peer_id))
 	if player:
 		player.queue_free()
+
+
+func _on_command_received(peer_id: int, number: int, direction: Vector2, fire: bool) -> void:
+	var player: Player = get_node(spawn_path).get_node_or_null(str(peer_id))
+	if player:
+		player.input.receive_command(number, direction, fire)
 
 
 # Runs on the server and on every client. Godot adds the player to the scene

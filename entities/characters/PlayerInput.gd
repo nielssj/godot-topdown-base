@@ -1,28 +1,35 @@
 class_name PlayerInput
 extends Node
 
-## Reads the controls of the player and sends them to the server, which moves the player.
+## Reads the controls of the player. A client sends them to the server as numbered commands, one for
+## each physics tick. Both run the same commands, so both get the same movement.
 ##
-## The multiplayer authority of this node is the client that controls the player, so Godot refuses
-## input from any other client. In single player everything stays on this computer.
+## The multiplayer authority of this node is the client that controls the player. In single player
+## everything stays on this computer.
 
 signal fire_pressed
 signal fire_released
 
-# Without news from the client for this long, the player stops. It may have lost its connection
-const SILENCE_SECONDS := 0.5
+# The server keeps this many commands waiting when they arrive unevenly, so others see even movement
+const WAITING_COMMANDS := 3
+# The server skips commands beyond this, or the player would stay behind
+const MAX_WAITING_COMMANDS := 30
+# After a gap in the connection, this many commands may be caught up by running two per tick.
+# Without a limit, a client could send more commands to run faster
+const MAX_CATCH_UP := 30
+# After standing still for this long, the game first hears from the server
+const SILENCE_MSEC := 500
 
 # Turn off to let go of all controls, e.g. while a menu is open
-@export var enabled: bool = true:
-	set(value):
-		if enabled and not value and is_inside_tree() and is_multiplayer_authority():
-			_release_fire.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER)
-		enabled = value
+@export var enabled: bool = true
 
-# Where the player wants to go, at most 1 long
-var direction: Vector2 = Vector2.ZERO
+# Number of the last command, sent on a client and taken on the server
+var last_command: int = 0
 
-var _silent_seconds: float = 0.0
+var _fire: bool = false
+# On the server: [number, direction, fire] for each command that is waiting
+var _commands: Array[Array] = []
+var _catch_up: int = 0
 var _last_frame_msec: int = Time.get_ticks_msec()
 
 
@@ -31,39 +38,57 @@ func _process(_delta: float) -> void:
 	_last_frame_msec = Time.get_ticks_msec()
 
 
-func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority():
-		_silent_seconds += delta
-		if _silent_seconds > SILENCE_SECONDS:
-			direction = Vector2.ZERO
-		return
-	# Back from a background tab. The server may have taken the player away, so hear from it first
-	if Time.get_ticks_msec() - _last_frame_msec > SILENCE_SECONDS * 1000:
-		return
+## True just after coming back from a background tab. The server may have taken the player away
+func was_suspended() -> bool:
+	return Time.get_ticks_msec() - _last_frame_msec > SILENCE_MSEC
+
+
+## Where the player wants to go, at most 1 long
+func read_direction() -> Vector2:
 	# Two-axis input (supporting both WASD and controller joystick)
-	var wanted := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if enabled else Vector2.ZERO
-	# Sent every time, so a lost packet does not matter
-	_set_direction.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER, wanted)
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back") if enabled else Vector2.ZERO
+
+
+func read_fire() -> bool:
 	if not enabled:
+		return false
+	# A button that was already down, e.g. to pick the level, does not count
+	return Input.is_action_just_pressed("fire") or (_fire and Input.is_action_pressed("fire"))
+
+
+func set_fire(fire: bool) -> void:
+	if fire == _fire:
 		return
-	if Input.is_action_just_pressed("fire"):
-		_press_fire.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER)
-	if Input.is_action_just_released("fire"):
-		_release_fire.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER)
+	_fire = fire
+	if fire:
+		fire_pressed.emit()
+	else:
+		fire_released.emit()
 
 
-@rpc("authority", "call_local", "unreliable_ordered")
-func _set_direction(value: Vector2) -> void:
-	_silent_seconds = 0.0
+func send(direction: Vector2, fire: bool) -> void:
+	last_command += 1
+	Lobby.send_command.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER, last_command, direction, fire)
+
+
+func receive_command(number: int, direction: Vector2, fire: bool) -> void:
 	# A client can send anything
-	direction = value.limit_length(1.0) if value.is_finite() else Vector2.ZERO
+	if not direction.is_finite():
+		direction = Vector2.ZERO
+	_commands.append([number, direction.limit_length(1.0), fire])
 
 
-@rpc("authority", "call_local", "reliable")
-func _press_fire() -> void:
-	fire_pressed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _release_fire() -> void:
-	fire_released.emit()
+## The commands to run in this tick, as [number, direction, fire]. None if the client is behind: the
+## player waits, so that the server does nothing that the client did not do
+func take_commands() -> Array[Array]:
+	if _commands.is_empty():
+		_catch_up = mini(_catch_up + 1, MAX_CATCH_UP)
+		return []
+	while _commands.size() > MAX_WAITING_COMMANDS:
+		set_fire(_commands.pop_front()[2])
+	var taken: Array[Array] = [_commands.pop_front()]
+	if _commands.size() > WAITING_COMMANDS and _catch_up > 0:
+		_catch_up -= 1
+		taken.append(_commands.pop_front())
+	last_command = taken.back()[0]
+	return taken

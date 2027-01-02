@@ -8,31 +8,63 @@ func before_each() -> void:
 	add_child_autofree(input)
 
 
+func _send(count: int) -> void:
+	for i in count:
+		input.last_command += 1
+		input.receive_command(input.last_command, Vector2.RIGHT, false)
+
+
+func _numbers(commands: Array[Array]) -> Array:
+	return commands.map(func(command: Array) -> int: return command[0])
+
+
 func test_direction_is_at_most_one_long() -> void:
-	input._set_direction(Vector2(30, 40))
-	assert_almost_eq(input.direction, Vector2(0.6, 0.8), Vector2(0.001, 0.001))
+	input.receive_command(1, Vector2(30, 40), false)
+	assert_almost_eq(input.take_commands()[0][1], Vector2(0.6, 0.8), Vector2(0.001, 0.001))
 
 
 func test_direction_has_to_be_a_real_number() -> void:
-	input._set_direction(Vector2(NAN, INF))
-	assert_eq(input.direction, Vector2.ZERO)
+	input.receive_command(1, Vector2(NAN, INF), false)
+	assert_eq(input.take_commands()[0][1], Vector2.ZERO)
 
 
-func test_turning_off_lets_go_of_the_fire_button() -> void:
+func test_runs_one_command_per_tick_in_order() -> void:
+	_send(2)
+	assert_eq(_numbers(input.take_commands()), [1])
+	assert_eq(_numbers(input.take_commands()), [2])
+	assert_eq(input.take_commands(), [] as Array[Array])
+	assert_eq(input.last_command, 2)
+
+
+func test_more_commands_do_not_make_the_player_faster() -> void:
+	_send(20)
+	for i in 10:
+		assert_eq(input.take_commands().size(), 1)
+
+
+func test_catches_up_after_a_gap_in_the_connection() -> void:
+	for i in 10:
+		input.take_commands()
+	_send(10)
+	assert_eq(_numbers(input.take_commands()), [1, 2])
+
+
+func test_skips_commands_when_too_many_are_waiting() -> void:
+	_send(PlayerInput.MAX_WAITING_COMMANDS + 5)
+	assert_eq(_numbers(input.take_commands()), [6])
+
+
+func test_fire_is_reported_when_it_changes() -> void:
 	watch_signals(input)
+	input.set_fire(true)
+	input.set_fire(true)
+	assert_signal_emit_count(input.fire_pressed, 1)
+	input.set_fire(false)
+	assert_signal_emit_count(input.fire_released, 1)
+
+
+func test_turning_off_lets_go_of_all_controls() -> void:
+	input.set_fire(true)
 	input.enabled = false
-	assert_signal_emitted(input.fire_released)
-
-
-func test_input_of_another_client_is_not_read_here() -> void:
-	input.set_multiplayer_authority(2)
-	input.direction = Vector2.RIGHT
-	input._physics_process(0.0)
-	assert_eq(input.direction, Vector2.RIGHT)
-
-
-func test_player_stops_when_the_client_is_silent() -> void:
-	input.set_multiplayer_authority(2)
-	input._set_direction(Vector2.RIGHT)
-	input._physics_process(PlayerInput.SILENCE_SECONDS + 0.1)
-	assert_eq(input.direction, Vector2.ZERO)
+	assert_false(input.read_fire())
+	assert_eq(input.read_direction(), Vector2.ZERO)

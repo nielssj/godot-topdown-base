@@ -13,6 +13,8 @@ extends Node
 signal player_joined(peer_id: int)
 ## On the server: the peer is gone
 signal player_left(peer_id: int)
+## On the server: a command from the PlayerInput of a client
+signal command_received(peer_id: int, number: int, direction: Vector2, fire: bool)
 ## On a client: something to tell the player about the connection
 signal status_changed(text: String)
 
@@ -192,6 +194,14 @@ func player_loaded(for_round: int) -> void:
 
 func report_loaded() -> void:
 	player_loaded.rpc_id(MultiplayerPeer.TARGET_PEER_SERVER, _round)
+
+
+## Commands go through here and not straight to the PlayerInput of the player, because they can still
+## be on their way when the server has taken that player away
+@rpc("any_peer", "call_remote", "reliable")
+func send_command(number: int, direction: Vector2, fire: bool) -> void:
+	if multiplayer.is_server():
+		command_received.emit(multiplayer.get_remote_sender_id(), number, direction, fire)
 
 
 ## Every client calls this on the server now and then

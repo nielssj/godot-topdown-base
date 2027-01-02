@@ -6,6 +6,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://8fyxj6edo26i" path="res://entities/characters/npc/NPCAnimations.res" id="4_j66pq"]
 [ext_resource type="AudioStream" uid="uid://cbfyu6xasupwc" path="res://audio/kenney/phaserDown3.ogg" id="snd_phaserDown3"]
 [ext_resource type="Script" uid="uid://b4slaqqsslap" path="res://core/LevelSynchronizer.gd" id="sync"]
+[ext_resource type="Script" uid="uid://bvygmfsrx4g0k" path="res://core/NetworkMotion.gd" id="motion"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0xm2m"]
 albedo_color = Color(0.9764706, 0.25490198, 0.26666668, 1)
@@ -71,15 +72,12 @@ _data = {
 }
 
 [sub_resource type="SceneReplicationConfig" id="Replication"]
-properties/0/path = NodePath(".:position")
+properties/0/path = NodePath("NetworkMotion:snapshot")
 properties/0/spawn = false
 properties/0/replication_mode = 1
-properties/1/path = NodePath("Model:rotation")
+properties/1/path = NodePath(".:synced_health")
 properties/1/spawn = false
-properties/1/replication_mode = 1
-properties/2/path = NodePath(".:synced_health")
-properties/2/spawn = false
-properties/2/replication_mode = 2
+properties/1/replication_mode = 2
 
 [node name="NPC" type="CharacterBody3D" unique_id=1671086397]
 script = ExtResource("1_7hsy1")
@@ -118,7 +116,13 @@ libraries/NPCAnimations = ExtResource("4_j66pq")
 stream = ExtResource("snd_phaserDown3")
 bus = &"SFX"
 
+[node name="NetworkMotion" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
+script = ExtResource("motion")
+body = NodePath("..")
+model = NodePath("../Model")
+
 [node name="LevelSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.03
 replication_config = SubResource("Replication")
 script = ExtResource("sync")
 

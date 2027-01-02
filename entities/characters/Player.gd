@@ -9,6 +9,7 @@ extends Character
 
 @onready var mesh = $Mesh
 @onready var input: PlayerInput = $PlayerInput
+@onready var motion: NetworkMotion = $NetworkMotion
 @onready var weapon: Weapon = get_node_or_null("Mesh/Weapon")
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var hurt_sound: AudioStreamPlayer = $HurtSound
@@ -22,6 +23,9 @@ var spawn_position: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	spawn_position = global_position
+	motion.predicting = input.is_multiplayer_authority() and not multiplayer.is_server()
+	if weapon:
+		weapon.predicted_by = input.get_multiplayer_authority()
 	# Players walk through each other, so they cannot block a doorway or the place where others start
 	for other in get_tree().get_nodes_in_group("player"):
 		if other is Player and other != self:
@@ -47,18 +51,35 @@ func _release_weapon() -> void:
 		weapon.fire_released()
 
 
-func _physics_process(delta):
-	# Clients get the position from the server
-	if not multiplayer.is_server():
-		return
+func _physics_process(delta: float) -> void:
+	if input.is_multiplayer_authority():
+		if input.was_suspended():
+			return
+		var direction := input.read_direction()
+		var fire := input.read_fire()
+		move(direction, delta)
+		if motion.predicting:
+			input.send(direction, fire)
+			motion.remember(input.last_command)
+		input.set_fire(fire)
+	elif multiplayer.is_server():
+		for command in input.take_commands():
+			move(command[1], delta)
+			input.set_fire(command[2])
+		motion.last_command = input.last_command
+	# Other clients only show the player, see NetworkMotion
 
+
+## Move for one physics tick. On a server it has to get the same result as on the client, so use
+## nothing here that only one of them knows
+func move(wanted: Vector2, delta: float) -> void:
 	# Without control the player stands still, but still falls
 	velocity.x = 0.0
 	velocity.z = 0.0
 
 	# Handle movement input only if control is enabled
 	if enable_control:
-		var direction = Vector3(input.direction.x, 0, input.direction.y)
+		var direction = Vector3(wanted.x, 0, wanted.y)
 
 		# Calculate effective speed based on what we're carrying
 		var effective_speed = speed
@@ -85,6 +106,7 @@ func _physics_process(delta):
 # Put the player back at spawn_position, standing still
 func respawn() -> void:
 	global_position = spawn_position
+	motion.forget()
 	velocity = Vector3.ZERO
 
 

@@ -56,7 +56,7 @@ sequenceDiagram
     C->>S: Lobby.player_loaded(round)
     Note over S: PlayerSpawner adds a player, also on the clients
     loop While playing
-        C->>S: PlayerInput: direction, fire
+        C->>S: PlayerInput: numbered commands (direction, fire)
         S->>C: LevelSynchronizer: positions, rotations, health
         S->>C: Weapon: shots
     end
@@ -66,8 +66,15 @@ sequenceDiagram
 |---|---|
 | `Lobby` (autoload) | Connects, and tells clients which level to load |
 | `PlayerSpawner` (`MultiplayerSpawner`) | Adds and removes the players, here and on the clients |
-| `PlayerInput` | Sends the controls. The only node whose authority is the client |
+| `PlayerInput` | Turns the controls into commands, and hands them out to run on the server. The only node whose authority is the client |
+| `NetworkMotion` | Hides the delay of the connection in how characters move on the clients |
 | `LevelSynchronizer` (`MultiplayerSynchronizer`) | Sends the state of a player, NPC or obstacle to the clients that have loaded the level |
+
+### Smooth movement
+
+The own player moves right away, without waiting for the server. Each physics tick makes one numbered command, which the client runs at once and the server runs when it arrives. The server sends back the position with the number of the last command, and `NetworkMotion` corrects the client if it had another position after that command. The model takes a moment to catch up, so small corrections are not visible. Own shots show right away too, but only the server decides what they hit.
+
+Everyone else is shown about 0.1 seconds in the past, between two positions that have already arrived. On an uneven connection this grows up to 0.5 seconds, and goes down again slowly.
 
 What is different from single player:
 
@@ -79,6 +86,8 @@ What is different from single player:
 ## Adding something to a level
 
 - Let only the server change the game: check `multiplayer.is_server()`, which is also true in single player
+- Anything that changes how a player moves belongs in `Player.move()`, and has to get the same result on the client and the server. If only the server knows about it, the client keeps getting corrected
+- A character that moves needs a `NetworkMotion`, with `NetworkMotion:snapshot` in its `LevelSynchronizer`, as in `NPC.tscn`
 - Give the scene a `LevelSynchronizer` with the properties to send. Use `Always` for what changes all the time, such as a position, and `On Change` for the rest. Turn `Spawn` off, except for what a new player needs at once
 - For health, send `synced_health`. Clients take a drop as damage, so animations and sounds play there as well
 - For a one-time event, use an `@rpc` and call it with `rpc_id()` for each peer in `Lobby.loaded_peers`, as `Weapon` does. `rpc()` also reaches clients that are still loading the level, which do not have the node yet
@@ -86,7 +95,7 @@ What is different from single player:
 
 ## Not there yet
 
-- Clients do not predict their own movement, so the player reacts after the round trip to the server. Movement is also not smoothed between updates
-- WebSockets send everything in order, so on a bad connection one lost packet delays all that follow. This also goes for `unreliable` calls
+- Others are shown in the past and the server does not make up for that, so on a slow connection you have to aim a bit ahead of a moving target
+- WebSockets send everything in order, so on a bad connection one lost packet delays all that follow. This also goes for `unreliable` calls. Short gaps are hidden, longer ones are not
 - There are no player names or passwords
 - A client cannot choose the level of the server

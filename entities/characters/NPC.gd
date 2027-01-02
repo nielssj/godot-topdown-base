@@ -55,7 +55,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# Clients get the position from the server
+	# Clients get the position from the server, see NetworkMotion
 	if not multiplayer.is_server():
 		return
 

@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://dx3j82rlmlouv" path="res://audio/kenney/phaserDown2.ogg" id="snd_phaserDown2"]
 [ext_resource type="Script" uid="uid://b4slaqqsslap" path="res://core/LevelSynchronizer.gd" id="sync"]
 [ext_resource type="Script" uid="uid://b5k4q1atp2epv" path="res://entities/characters/PlayerInput.gd" id="input"]
+[ext_resource type="Script" uid="uid://bvygmfsrx4g0k" path="res://core/NetworkMotion.gd" id="motion"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
 radius = 0.3
@@ -24,15 +25,12 @@ script = ExtResource("3_32oov")
 metadata/_custom_type_script = "uid://c5ytqwryjvqme"
 
 [sub_resource type="SceneReplicationConfig" id="Replication"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
+properties/0/path = NodePath("NetworkMotion:snapshot")
+properties/0/spawn = false
 properties/0/replication_mode = 1
-properties/1/path = NodePath("Mesh:rotation")
-properties/1/spawn = true
-properties/1/replication_mode = 1
-properties/2/path = NodePath(".:synced_health")
-properties/2/spawn = false
-properties/2/replication_mode = 2
+properties/1/path = NodePath(".:synced_health")
+properties/1/spawn = false
+properties/1/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D" unique_id=680325347 groups=["player"]]
 script = ExtResource("1_7cd6r")
@@ -62,7 +60,13 @@ bus = &"SFX"
 [node name="PlayerInput" type="Node" parent="."]
 script = ExtResource("input")
 
+[node name="NetworkMotion" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
+script = ExtResource("motion")
+body = NodePath("..")
+model = NodePath("../Mesh")
+
 [node name="LevelSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.03
 replication_config = SubResource("Replication")
 script = ExtResource("sync")
 
