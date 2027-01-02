@@ -86,3 +86,17 @@ func test_hint_names_what_closing_does() -> void:
 func test_hint_offers_no_exit_when_the_game_cannot_quit() -> void:
 	assert_eq(LevelSelector.hint_text(true, false), "BACK [Escape / B]")
 	assert_eq(LevelSelector.hint_text(false, false), "")
+
+
+func test_joining_reports_the_address() -> void:
+	selector.set_open(true)
+	selector.address_edit.text = "example.com:7001"
+	selector.join_button.pressed.emit()
+	assert_signal_emitted_with_parameters(selector.join_requested, ["example.com:7001"])
+	selector.address_edit.text_submitted.emit("example.com:7001")
+	assert_signal_emit_count(selector.join_requested, 2)
+
+
+func test_shows_the_connection_status() -> void:
+	Lobby.status_changed.emit("Connecting")
+	assert_eq(selector.status_label.text, "Connecting")

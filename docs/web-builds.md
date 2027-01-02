@@ -52,6 +52,7 @@ The link to the project's page then opens the game right away. itch.io keeps the
 ## Making the game work in a browser
 
 - Quitting only freezes the page, so check `GameManager.can_quit()` before offering it
+- From a page on `https`, joining a server needs a `wss://` address. See [multiplayer.md](multiplayer.md)
 - Characters missing from the font show as boxes, because a browser has no system fonts to fall back on. Godot's default font has no arrows or emoji
 - Audio effects on buses do not work with the default playback type. See [Godot's documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) for this and other limits
 - Textures are only compressed for desktop, and there are no touch controls, so play on a computer

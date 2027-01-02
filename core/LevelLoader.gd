@@ -4,7 +4,8 @@ extends Node3D
 ## Adds the chosen level to the scene, and only that one. Choosing another level or restarting
 ## reloads the main scene, so nothing of the previous attempt is left.
 ##
-## Has to come before GameManager in the scene tree, which looks for the enemies when it is ready.
+## Has to come before PlayerSpawner and GameManager in the scene tree, which use the level when they
+## are ready.
 
 const PLAYER_SPAWN = "PlayerSpawn"
 
@@ -12,7 +13,6 @@ const PLAYER_SPAWN = "PlayerSpawn"
 @export var levels: Array[LevelConfig] = []
 # The level the game starts in. -1 starts with the level selector
 @export var start_level_index: int = -1
-@export var player: Player
 
 # The level in play, null without one
 var current_level: Node3D
@@ -24,8 +24,6 @@ func _ready() -> void:
 	var playable := get_playable_levels()
 	if ChosenLevel.index >= 0 and ChosenLevel.index < playable.size():
 		_load_level(playable[ChosenLevel.index])
-	elif player:
-		player.visible = false
 
 
 func get_playable_levels() -> Array[LevelConfig]:
@@ -40,8 +38,11 @@ static func playable_levels(all_levels: Array[LevelConfig], debug_build: bool) -
 func _load_level(config: LevelConfig) -> void:
 	current_level = config.scene.instantiate()
 	add_child(current_level)
-	var spawn: Node3D = current_level.get_node_or_null(PLAYER_SPAWN)
-	if spawn == null:
+	if not current_level.has_node(PLAYER_SPAWN):
 		push_error("Level \"%s\" has no %s marker" % [config.title, PLAYER_SPAWN])
-	elif player:
-		player.place_at(spawn.global_position)
+
+
+## Where the players start in the current level
+func get_spawn_position() -> Vector3:
+	var spawn: Node3D = current_level.get_node_or_null(PLAYER_SPAWN)
+	return spawn.global_position if spawn else Vector3.ZERO

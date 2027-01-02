@@ -19,6 +19,7 @@ enum State {
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var vision_area: Area3D = $VisionArea
 @onready var death_sound: AudioStreamPlayer = $DeathSound
 
 # The node the NPC is currently pursuing
@@ -54,9 +55,13 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if state in [State.CHASING, State.ATTACKING] and _is_target_dead():
-		target = null
-		state = State.IDLE
+	# Clients get the position from the server, see NetworkMotion
+	if not multiplayer.is_server():
+		return
+
+	if state in [State.CHASING, State.ATTACKING] and _is_target_gone():
+		target = _find_visible_player()
+		state = State.CHASING if target else State.IDLE
 
 	# Delegate per-frame logic to the active state
 	match state:
@@ -69,8 +74,16 @@ func _physics_process(_delta: float) -> void:
 		State.DEAD:
 			pass
 
-func _is_target_dead() -> bool:
-	return target is Character and (target as Character).is_dead
+# The target died, or its client left the server
+func _is_target_gone() -> bool:
+	return not is_instance_valid(target) or (target is Character and (target as Character).is_dead)
+
+# Another player who is already in the vision area, which only reports players who enter it
+func _find_visible_player() -> Node3D:
+	for body in vision_area.get_overlapping_bodies():
+		if body.is_in_group("player") and not (body as Character).is_dead:
+			return body
+	return null
 
 func _enter_idle() -> void:
 	pass
@@ -140,8 +153,8 @@ func _tick_attacking() -> void:
 		weapon.fire_pressed()
 
 func _on_vision_area_body_entered(body: Node3D) -> void:
-	# Only an idle NPC reacts to vision
-	if state != State.IDLE:
+	# Only an idle NPC reacts to vision, and only the server decides
+	if state != State.IDLE or not multiplayer.is_server():
 		return
 	if body.is_in_group("player"):
 		target = body

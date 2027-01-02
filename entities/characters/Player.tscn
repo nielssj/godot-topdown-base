@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://c5ytqwryjvqme" path="res://entities/weapons/fire_mode/SingleFireMode.gd" id="3_32oov"]
 [ext_resource type="AnimationLibrary" uid="uid://76yu6vwd3g5" path="res://entities/characters/player/PlayerAnimations.res" id="5_5ep8t"]
 [ext_resource type="AudioStream" uid="uid://dx3j82rlmlouv" path="res://audio/kenney/phaserDown2.ogg" id="snd_phaserDown2"]
+[ext_resource type="Script" uid="uid://b4slaqqsslap" path="res://core/LevelSynchronizer.gd" id="sync"]
+[ext_resource type="Script" uid="uid://b5k4q1atp2epv" path="res://entities/characters/PlayerInput.gd" id="input"]
+[ext_resource type="Script" uid="uid://bvygmfsrx4g0k" path="res://core/NetworkMotion.gd" id="motion"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
 radius = 0.3
@@ -20,6 +23,14 @@ size = Vector3(0.6, 0.5, 1)
 [sub_resource type="Resource" id="Resource_32oov"]
 script = ExtResource("3_32oov")
 metadata/_custom_type_script = "uid://c5ytqwryjvqme"
+
+[sub_resource type="SceneReplicationConfig" id="Replication"]
+properties/0/path = NodePath("NetworkMotion:snapshot")
+properties/0/spawn = false
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:synced_health")
+properties/1/spawn = false
+properties/1/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D" unique_id=680325347 groups=["player"]]
 script = ExtResource("1_7cd6r")
@@ -46,5 +57,22 @@ libraries/PlayerAnimations = ExtResource("5_5ep8t")
 stream = ExtResource("snd_phaserDown2")
 bus = &"SFX"
 
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("input")
+
+[node name="NetworkMotion" type="Node" parent="." node_paths=PackedStringArray("body", "model")]
+script = ExtResource("motion")
+body = NodePath("..")
+model = NodePath("../Mesh")
+
+[node name="LevelSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.03
+replication_config = SubResource("Replication")
+script = ExtResource("sync")
+
 [connection signal="damage_taken" from="." to="." method="_on_damage_taken"]
 [connection signal="died" from="." to="." method="_on_died"]
+[connection signal="revived" from="." to="." method="_on_revived"]
+[connection signal="fired" from="Mesh/Weapon" to="." method="_on_weapon_fired"]
+[connection signal="fire_pressed" from="PlayerInput" to="." method="_on_fire_pressed"]
+[connection signal="fire_released" from="PlayerInput" to="." method="_on_fire_released"]

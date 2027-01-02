@@ -1,12 +1,12 @@
 # Levels
 
-A level is a scene in `levels/` and a `LevelConfig` in `levels/configs/`, which has its title and says whether it is ready to play. `LevelLoader` (the `Level` node in `main.tscn`) adds only the chosen level to the scene. The player, camera and menus are in `main.tscn` and are the same for every level.
+A level is a scene in `levels/` and a `LevelConfig` in `levels/configs/`, which has its title and says whether it is ready to play. `LevelLoader` (the `Level` node in `main.tscn`) adds only the chosen level to the scene. The camera and menus are in `main.tscn` and are the same for every level. `PlayerSpawner` adds the players.
 
 ## Adding a level
 
 1. Create a scene in `levels/` with a `Node3D` as its root, and give it a floor with collisions
-2. Add a `Marker3D` named `PlayerSpawn`. The player starts there, and returns there after falling below `fall_threshold` (-10)
-3. Add the enemies. The game is won when all enemies are dead, so a level without enemies can be played but not won
+2. Add a `Marker3D` named `PlayerSpawn`. The player starts there, and returns there after falling below `fall_threshold` (-10). Keep 1.5 meters around it free: on a server, more players start in a circle around it
+3. Add the enemies. NPCs and obstacles already work on a server; for anything new see [multiplayer.md](multiplayer.md). The game is won when all enemies are dead, so a level without enemies can be played but not won
 4. Create a `LevelConfig` in `levels/configs/` and set its title and scene
 5. Add it to `Levels` on the `Level` node in `main.tscn`. The order there is the play order
 

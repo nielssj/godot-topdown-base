@@ -3,16 +3,22 @@ extends Node
 
 signal game_won
 signal game_lost
+## On a server the game goes on after a loss
+signal player_revived
 signal paused_changed(paused: bool)
 signal level_select_changed(open: bool)
 
 @export var level_loader: LevelLoader
+# A server starts the level again this long after it is won
+@export var next_round_seconds: float = 5.0
 
 # True once the game is won or lost. The first result stands, so a projectile still in the air
 # cannot turn a loss into a win
 var game_over: bool = false
 # True while the level selector is open. The game is paused then
 var selecting_level: bool = false
+# True while the pause menu is open. On a server the game goes on behind it
+var menu_open: bool = false
 
 
 func _ready() -> void:
@@ -28,13 +34,14 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu") and not selecting_level:
-		set_paused(not get_tree().paused)
+		set_paused(not menu_open)
 	elif event.is_action_pressed("restart") and can_restart():
 		restart()
 
 
 func set_paused(paused: bool) -> void:
-	get_tree().paused = paused
+	menu_open = paused
+	get_tree().paused = paused and not Lobby.is_online()
 	paused_changed.emit(paused)
 
 
@@ -43,9 +50,10 @@ func set_selecting_level(open: bool) -> void:
 	level_select_changed.emit(open)
 
 
-# The restart key is easy to hit by accident, so it does nothing during play
+# The restart key is easy to hit by accident, so it does nothing during play. On a server the level
+# belongs to everyone
 func can_restart() -> bool:
-	return not selecting_level and (game_over or get_tree().paused)
+	return not Lobby.is_online() and not selecting_level and (game_over or menu_open)
 
 
 func restart() -> void:
@@ -68,10 +76,21 @@ func _on_restart_requested() -> void:
 
 
 func _on_level_select_requested() -> void:
-	set_selecting_level(true)
+	if Lobby.is_online():
+		Lobby.leave_game()
+		Lobby.return_to_menu()
+	else:
+		set_selecting_level(true)
+
+
+func _on_join_requested(address: String) -> void:
+	# The server answers with its level, which Lobby loads
+	Lobby.join_game(address)
 
 
 func _on_level_selected(index: int) -> void:
+	# It may still be connecting
+	Lobby.leave_game()
 	ChosenLevel.index = index
 	# Let the click that picked the level pass, or the new player fires with it
 	await get_tree().physics_frame
@@ -80,6 +99,7 @@ func _on_level_selected(index: int) -> void:
 
 
 func _on_level_select_cancelled() -> void:
+	Lobby.leave_game()
 	if level_loader.current_level:
 		set_selecting_level(false)
 	elif can_quit():
@@ -94,6 +114,8 @@ func _on_enemy_died() -> void:
 	if not game_over and _are_all_enemies_dead():
 		game_over = true
 		game_won.emit()
+		if Lobby.is_hosting():
+			get_tree().create_timer(next_round_seconds).timeout.connect(Lobby.restart_game)
 
 
 func _are_all_enemies_dead() -> bool:
@@ -106,5 +128,9 @@ func _are_all_enemies_dead() -> bool:
 func _on_player_died() -> void:
 	if game_over:
 		return
-	game_over = true
+	game_over = not Lobby.is_online()
 	game_lost.emit()
+
+
+func _on_player_revived() -> void:
+	player_revived.emit()

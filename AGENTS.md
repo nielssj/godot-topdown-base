@@ -21,7 +21,7 @@ bash ./tests/run_tests.sh
 
 In a fresh checkout or worktree, first run `godot --headless --import`, or no test runs.
 
-**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md). For adding a level, see [docs/levels.md](docs/levels.md). For playing in a browser, see [docs/web-builds.md](docs/web-builds.md).
+**Before writing code or tests, read [docs/development-guidelines.md](docs/development-guidelines.md).** It covers running part of the tests, the class cache, what to test and how to test signals. For sounds and music, see [docs/audio.md](docs/audio.md). For adding a level, see [docs/levels.md](docs/levels.md). For the dedicated server, and for anything that changes the state of a level, see [docs/multiplayer.md](docs/multiplayer.md). For playing in a browser, see [docs/web-builds.md](docs/web-builds.md).
 
 ## Project Architecture
 
@@ -32,10 +32,13 @@ This is a 3D top-down game. The main scene (`main.tscn`) composes the game by lo
 main.tscn (entry point)
 ├── Common/          — common objects light, camera etc
 ├── Level/           — LevelLoader, adds the chosen level from levels/*.tscn
-├── Player           — instance of entities/characters/Player.tscn
+├── Players/         — the players, added when the level is loaded
+├── PlayerSpawner    — adds one player in single player, and one for each client on a server
 ├── MainHUD, LevelSelector, PauseOverlay — menus and messages from ui/
 └── GameManager      — winning, losing, pausing and choosing a level
 ```
+
+The `Lobby` autoload (`core/Lobby.gd`) connects to a dedicated server, or runs as one.
 
 **Key directories:**
 - `entities/characters/` — Characters including both NPC and PC

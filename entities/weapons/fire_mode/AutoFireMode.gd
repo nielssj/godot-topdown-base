@@ -24,11 +24,5 @@ func process(weapon: Weapon, delta: float) -> void:
 		return
 	if _cooldown > 0.0:
 		return
-	var dir := -weapon.global_transform.basis.z
-	var pos := weapon.global_position
-	for p in weapon._pool:
-		if not p.is_active():
-			p.activate(pos, dir, projectile_speed, projectile_lifetime, projectile_damage, weapon.source)
-			weapon.fire_sound.play()
-			_cooldown = 1.0 / fire_rate
-			return
+	if weapon.shoot(projectile_speed, projectile_lifetime, projectile_damage):
+		_cooldown = 1.0 / fire_rate

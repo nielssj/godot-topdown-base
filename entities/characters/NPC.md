@@ -13,8 +13,10 @@ stateDiagram-v2
     ATTACKING --> CHASING : damage_taken with source (retargets)
     CHASING --> ATTACKING : distance ≤ attack_range
     ATTACKING --> CHASING : distance > resume_chase_range
-    CHASING --> IDLE : target dead
-    ATTACKING --> IDLE : target dead
+    CHASING --> IDLE : target gone
+    ATTACKING --> IDLE : target gone
+    CHASING --> CHASING : target gone, other player in vision area
+    ATTACKING --> CHASING : target gone, other player in vision area
     IDLE --> DEAD : died signal
     CHASING --> DEAD : died signal
     ATTACKING --> DEAD : died signal
@@ -24,10 +26,12 @@ stateDiagram-v2
 
 | State | Behaviour |
 |---|---|
-| `IDLE` | Stationary, waiting for a trigger. Also entered when `target` dies, which clears `target`. |
+| `IDLE` | Stationary, waiting for a trigger. Also entered when `target` dies or leaves the server and no other living player is in the vision area, which clears `target`. |
 | `CHASING` | Moves toward `target` at `speed` m/s, rotating the model to face it each frame. Transitions to `ATTACKING` when within `attack_range`. |
 | `ATTACKING` | Stops moving, faces `target`, and fires the weapon each frame. Transitions back to `CHASING` when `target` moves beyond `resume_chase_range`. |
 | `DEAD` | Terminal. Stops moving, releases the weapon (via the `ATTACKING` exit), plays the death animation, and ignores further vision triggers. |
+
+The state machine only runs on the server, and in single player. Clients get the position, rotation and health, and only enter `DEAD`. See [multiplayer.md](../../docs/multiplayer.md).
 
 ## Key properties
 

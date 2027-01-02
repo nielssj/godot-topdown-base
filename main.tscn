@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://ofdybp254sej" path="res://levels/configs/level_1.tres" id="1_level_1"]
 [ext_resource type="Resource" uid="uid://biapn6v63lys2" path="res://levels/configs/level_2.tres" id="1_level_2"]
 [ext_resource type="PackedScene" uid="uid://bldrnvf6vxgv4" path="res://entities/characters/Player.tscn" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://bavxi226nt5hy" path="res://core/PlayerSpawner.gd" id="2_spawner"]
 [ext_resource type="PackedScene" uid="uid://dsbla086huyuy" path="res://ui/hud.tscn" id="5_7mycd"]
 [ext_resource type="Script" uid="uid://cc37laolqa14i" path="res://core/GameManager.gd" id="6_7mycd"]
 [ext_resource type="Script" uid="uid://bud4v6ynfr5go" path="res://core/FollowCamera.gd" id="7_follow"]
@@ -38,15 +39,20 @@ environment = SubResource("Environment_h2yge")
 [node name="Camera3D" type="Camera3D" parent="Common" unique_id=2096814078]
 script = ExtResource("7_follow")
 lerp_speed = 5.0
-target_path = NodePath("../../Player")
 offset = Vector3(0, 5, 4)
 
-[node name="Level" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+[node name="Level" type="Node3D" parent="."]
 script = ExtResource("1_loader")
 levels = Array[ExtResource("1_config")]([ExtResource("1_level_1"), ExtResource("1_level_2")])
-player = NodePath("../Player")
 
-[node name="Player" parent="." unique_id=99034440 instance=ExtResource("2_0xm2m")]
+[node name="Players" type="Node3D" parent="."]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="." node_paths=PackedStringArray("level_loader", "camera")]
+spawn_path = NodePath("../Players")
+script = ExtResource("2_spawner")
+level_loader = NodePath("../Level")
+camera = NodePath("../Common/Camera3D")
+player_scene = ExtResource("2_0xm2m")
 
 [node name="MainHUD" parent="." unique_id=237475945 node_paths=PackedStringArray("game_manager") instance=ExtResource("5_7mycd")]
 visible = false
@@ -65,7 +71,10 @@ visible = false
 script = ExtResource("6_7mycd")
 level_loader = NodePath("../Level")
 
-[connection signal="died" from="Player" to="GameManager" method="_on_player_died"]
+[connection signal="local_player_died" from="PlayerSpawner" to="GameManager" method="_on_player_died"]
+[connection signal="local_player_revived" from="PlayerSpawner" to="GameManager" method="_on_player_revived"]
+[connection signal="paused_changed" from="GameManager" to="PlayerSpawner" method="_on_paused_changed"]
+[connection signal="join_requested" from="LevelSelector" to="GameManager" method="_on_join_requested"]
 [connection signal="cancelled" from="LevelSelector" to="GameManager" method="_on_level_select_cancelled"]
 [connection signal="level_selected" from="LevelSelector" to="GameManager" method="_on_level_selected"]
 [connection signal="level_select_changed" from="GameManager" to="LevelSelector" method="set_open"]
