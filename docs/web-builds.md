@@ -1,9 +1,10 @@
 # Web builds
 
-The game can be played in a browser. The **Publish Web Build** workflow puts these builds on the repository's GitHub Pages site:
+The game can be played in a browser. Releases go to itch.io, for players. Builds for playtesting go to the repository's GitHub Pages site:
 
 | Build | Published | Address |
 |---|---|---|
+| Release | When a release is published on GitHub | `https://<itch.io user>.itch.io/<game>` |
 | Main | On every merge to `main` | `https://<owner>.github.io/<repository>/` |
 | Throw-away | By hand, from any branch | `https://<owner>.github.io/<repository>/preview/<branch>/` |
 
@@ -17,7 +18,7 @@ The corner of the game shows the commit it was built from. Browsers may keep sho
 
 Running it again replaces the build of that branch. Deleting the branch removes it. The branch needs this workflow, so merge `main` into a branch from before it was added.
 
-## Setup
+## Setting up GitHub Pages
 
 Do this once in every repository made from this one:
 
@@ -28,9 +29,23 @@ Do this once in every repository made from this one:
 
 A build is about 37 MB, and a site can be at most 1 GB.
 
+## Setting up itch.io
+
+The **Publish to Itch.io** workflow uploads the Windows, Linux and web builds of a release. Do this once for every game:
+
+1. Create the project on itch.io with **Kind of project** set to **HTML**. Players can still download the other builds
+2. Set `ITCH_USER` and `ITCH_GAME` in `scripts/publish.sh` to match its address, in lower case
+3. Add an itch.io API key as the repository secret `BUTLER_API_KEY`
+4. Publish a release. The first upload creates the `web` channel
+5. Edit the project on itch.io. On the `web` upload, turn on **This file will be played in the browser**
+6. Under **Embed options**, choose **Embed in page** with a size of 1152 x 648, and turn on the fullscreen button. Turn off "click to play", so the game starts by itself
+7. Save, and set the project to public when players may see it
+
+The link to the project's page then opens the game right away. itch.io keeps these settings for later releases. When the game starts by itself, the browser may keep the sound off until the player's first click or key press.
+
 ## How it works
 
-- `scripts/export_web.sh` exports the `Web` preset to `dist/godot-topdown-base-web.zip`, with `index.html` at the top, as itch.io expects. Releases have this file too, so publishing it there only needs a `butler push` in `scripts/publish.sh`
+- `scripts/export_web.sh` exports the `Web` preset to `dist/godot-topdown-base-web.zip`, with `index.html` at the top, as itch.io expects. Releases have this file too, and `scripts/publish.sh` uploads it from there
 - `scripts/publish_pages.sh` changes one directory of the `gh-pages` branch and leaves the other builds alone. The branch always has a single commit, so old builds do not pile up. Do not edit it by hand
 - The export has no thread support, so it needs no special headers from the web server
 
