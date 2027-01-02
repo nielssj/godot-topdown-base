@@ -30,6 +30,7 @@ func _ready() -> void:
 	level_list.item_activated.connect(_pick)
 	join_button.pressed.connect(_join)
 	address_edit.text_submitted.connect(_join.unbind(1))
+	$UIContainer/JoinRow.visible = Lobby.can_join()
 	status_label.text = Lobby.status
 	Lobby.status_changed.connect(status_label.set_text)
 

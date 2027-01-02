@@ -37,6 +37,7 @@ A build is about 37 MB, and a site can be at most 1 GB.
 ## Making the game work in a browser
 
 - Quitting only freezes the page, so check `GameManager.can_quit()` before offering it
+- Joining a server does not work, so the level selector does not offer it. See [multiplayer.md](multiplayer.md)
 - Characters missing from the font show as boxes, because a browser has no system fonts to fall back on. Godot's default font has no arrows or emoji
 - Audio effects on buses do not work with the default playback type. See [Godot's documentation](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) for this and other limits
 - Textures are only compressed for desktop, and there are no touch controls, so play on a computer

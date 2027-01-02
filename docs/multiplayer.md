@@ -72,4 +72,5 @@ What is different from single player:
 
 - Clients do not predict their own movement, so the player reacts after the round trip to the server. Movement is also not smoothed between updates
 - There are no player names, passwords or encryption
+- The game cannot join a server from a browser, so a web build only has single player. Browsers do not allow UDP, which ENet needs. Godot's `WebSocketMultiplayerPeer` would work there
 - A client cannot choose the level of the server

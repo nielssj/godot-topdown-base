@@ -76,6 +76,11 @@ static func parse_address(address: String) -> Array:
 	return [host if host else DEFAULT_SERVER_IP, int(address.get_slice(":", 1))]
 
 
+## Browsers do not let a game use UDP, which ENet needs
+static func can_join() -> bool:
+	return not OS.has_feature("web")
+
+
 ## True on a server, and on a client that is connected or connecting
 func is_online() -> bool:
 	return not multiplayer.multiplayer_peer is OfflineMultiplayerPeer
